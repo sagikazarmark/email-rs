@@ -1,13 +1,15 @@
+# Build the Worker for wasm32 separately from the native workspace tests.
+[workspace]
+resolver = "3"
+
 [package]
 name = "email-rs-cloudflare-worker-example"
 version = "0.0.0"
 description = "Cloudflare Worker sending one message through email-transport-cloudflare"
 edition = "2024"
+rust-version = "1.92"
 license = "MIT OR Apache-2.0"
 publish = false
-
-[lib]
-crate-type = ["cdylib"]
 
 [dependencies]
 email-message = { path = "../../crates/email-message" }
@@ -16,7 +18,19 @@ email-transport-cloudflare = { path = "../../crates/email-transport-cloudflare" 
 
 console_error_panic_hook = "0.1"
 serde = { version = "1", features = ["derive"] }
-worker = "0.8"
+worker = "0.9"
+
+[lib]
+crate-type = ["cdylib"]
+
+# No `strip`: `strip = true` also drops the `target_features` custom section,
+# without which wasm-bindgen cannot see `reference-types` and fails to generate
+# its `#[wasm_bindgen(catch)]` wrappers ("externref table required for catch
+# wrappers"). worker-build's `wasm-opt` pass strips the final binary anyway.
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
 
 [lints.rust]
 unsafe_code = "forbid"
@@ -25,15 +39,8 @@ unsafe_code = "forbid"
 all = { level = "warn", priority = -1 }
 pedantic = { level = "warn", priority = -1 }
 
-# No `strip`: `strip = true` also drops the `target_features` custom section,
-# without which wasm-bindgen cannot see `reference-types` and fails to generate
-# its `#[wasm_bindgen(catch)]` wrappers ("externref table required for catch
-# wrappers"). worker-build's `wasm-opt` pass strips the final binary anyway.
-[profile.release]
-codegen-units = 1
-lto = true
-opt-level = "s"
+[lints.rustdoc]
+broken_intra_doc_links = "deny"
 
-# Standalone so `cargo test --workspace` never builds a `cdylib` Worker on the
-# host; CI checks it for `wasm32-unknown-unknown` separately.
-[workspace]
+[package.metadata.release]
+release = false

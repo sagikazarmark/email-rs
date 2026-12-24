@@ -1,3 +1,5 @@
+//! Serve the Restate email handler with configured transports and attachment resolvers.
+
 mod config;
 
 #[cfg(not(any(feature = "transport-lettre", feature = "transport-resend")))]

@@ -1,3 +1,5 @@
+//! Switch between direct Resend delivery and Restate ingress at runtime.
+
 use email_message::{Address, Body, Message, OutboundMessage};
 use email_transport::{SendOptions, SendReport, Transport, TransportError};
 use email_transport_resend::ResendTransport;

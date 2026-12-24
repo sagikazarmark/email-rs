@@ -1,12 +1,12 @@
 [package]
 name = "email-transport-cloudflare"
-version = { workspace = true }
+version.workspace = true
 description = "Cloudflare Workers send_email transport implementation for email-transport"
-edition = { workspace = true }
-rust-version = { workspace = true }
-license = { workspace = true }
-repository = { workspace = true }
-homepage = { workspace = true }
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
 keywords = ["email", "cloudflare", "workers", "wasm"]
 categories = ["email", "network-programming", "wasm"]
 
@@ -15,7 +15,7 @@ email-message = { workspace = true }
 email-transport = { workspace = true }
 
 wasm-bindgen = "0.2"
-worker = { version = "0.8.3", default-features = false }
+worker = { version = "0.9", default-features = false }
 
 [target.'cfg(target_arch = "wasm32")'.dependencies]
 js-sys = "0.3"
@@ -29,3 +29,10 @@ tokio = { workspace = true, features = ["macros", "rt-multi-thread"] }
 
 [lints]
 workspace = true
+
+[package.metadata.docs.rs]
+default-target = "wasm32-unknown-unknown"
+targets = []
+
+[package.metadata.release]
+release = true

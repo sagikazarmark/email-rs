@@ -4,7 +4,7 @@
 //! Most of this module, `ContentType`, `MediaType`, `ContentDisposition`,
 //! `ContentTransferEncoding`, `ParameterValue`, is **always available**
 //! regardless of feature flags. The `mime` Cargo feature gates only
-//! [`MimePart`], the multipart/leaf MIME tree used by full-message
+//! `MimePart`, the multipart/leaf MIME tree used by full-message
 //! rendering. A consumer that just wants typed content-type validation
 //! can use `email-message` with `default-features = false` and skip the
 //! `mime` feature.

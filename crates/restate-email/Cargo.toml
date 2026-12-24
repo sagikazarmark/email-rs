@@ -1,29 +1,36 @@
 [package]
 name = "restate-email"
-version = { workspace = true }
+version.workspace = true
 description = "Restate email worker contracts and service adapter"
-edition = { workspace = true }
-rust-version = { workspace = true }
-license = { workspace = true }
-repository = { workspace = true }
-homepage = { workspace = true }
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
 keywords = ["email", "worker", "restate", "queue"]
 categories = ["email", "asynchronous"]
 autotests = false
 
 [features]
 default = ["service"]
+# Forward email-message's RFC 5322 string address compatibility into queue schemas.
+rfc5322-string-compat = ["email-message/rfc5322-string-compat"]
 # Derive JSON Schema for public queue payload types.
 schemars = [
     "dep:schemars",
+    "dep:serde_json",
     "email-message/schemars",
     "email-transport/schemars",
     "restate-sdk?/schemars",
 ]
 # Restate worker service adapter and transport registry.
-service = ["dep:bytes", "dep:email-kit", "dep:restate-sdk", "dep:serde_path_to_error"]
-# Forward email-message's RFC 5322 string address compatibility into queue schemas.
-rfc5322-string-compat = ["email-message/rfc5322-string-compat"]
+service = [
+    "dep:bytes",
+    "dep:email-kit",
+    "dep:restate-sdk",
+    "dep:serde_json",
+    "dep:serde_path_to_error",
+]
 # Provider-option deserialization is delegated to email-kit.
 transport-resend = ["email-kit/transport-resend", "service"]
 
@@ -36,7 +43,7 @@ bytes = { version = "1", optional = true }
 restate-sdk = { workspace = true, optional = true }
 schemars = { workspace = true, optional = true }
 serde = { workspace = true, features = ["derive"] }
-serde_json = { workspace = true }
+serde_json = { workspace = true, optional = true }
 serde_path_to_error = { workspace = true, optional = true }
 thiserror = { workspace = true }
 
@@ -45,18 +52,8 @@ http = "1"
 http-body-util = "0.1"
 prost = "0.14"
 restate-sdk-shared-core = "7.0"
+serde_json = { workspace = true }
 tokio = { workspace = true, features = ["macros", "net", "rt-multi-thread", "sync", "time"] }
-
-[lints]
-workspace = true
-
-[[test]]
-name = "send_request_wire"
-path = "tests/send_request_wire.rs"
-
-[[test]]
-name = "service_contract"
-path = "tests/service_contract.rs"
 
 [[example]]
 name = "restate_email_worker"
@@ -66,6 +63,20 @@ required-features = ["service"]
 name = "restate_resend_worker"
 required-features = ["transport-resend"]
 
+[[test]]
+name = "send_request_wire"
+path = "tests/send_request_wire.rs"
+
+[[test]]
+name = "service_contract"
+path = "tests/service_contract.rs"
+
+[lints]
+workspace = true
+
 # Build docs with every compatible public API feature enabled.
 [package.metadata.docs.rs]
 all-features = true
+
+[package.metadata.release]
+release = true

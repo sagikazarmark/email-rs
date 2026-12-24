@@ -1,3 +1,5 @@
+//! Compare serialized queue requests with the public JSON payload fixtures.
+
 use std::time::Duration;
 
 use email_message::{Address, Attachment, Body, ContentType, EmailAddress, Envelope, Message};

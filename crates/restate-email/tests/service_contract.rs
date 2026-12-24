@@ -1,3 +1,5 @@
+//! Verify dispatch, provider options and retry decisions through the Restate protocol.
+
 #![cfg(feature = "service")]
 
 mod support;

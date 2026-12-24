@@ -1,12 +1,12 @@
 [package]
 name = "email-transport-resend"
-version = { workspace = true }
+version.workspace = true
 description = "Resend transport implementation for email-transport"
-edition = { workspace = true }
-rust-version = { workspace = true }
-license = { workspace = true }
-repository = { workspace = true }
-homepage = { workspace = true }
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
 keywords = ["email", "resend", "transactional"]
 categories = ["email", "network-programming"]
 
@@ -17,12 +17,12 @@ serde = ["email-transport/serde"]
 [dependencies]
 email-message = { workspace = true }
 email-transport = { workspace = true }
-resend-rs = { version = "0.26", default-features = false }
 
 reqwest = { workspace = true, default-features = false }
+resend-rs = { version = "0.26", default-features = false }
 serde = { workspace = true, features = ["derive"] }
 serde_json = { workspace = true }
-url = "2"
+url = { workspace = true }
 
 [target.'cfg(not(target_arch = "wasm32"))'.dependencies]
 tokio = { workspace = true, features = ["time"] }
@@ -32,10 +32,14 @@ email-transport-test = { workspace = true, features = ["conformance"] }
 
 time = { workspace = true }
 tokio = { workspace = true, features = ["macros", "net", "rt-multi-thread"] }
-wiremock = "0.6"
+wiremock = { workspace = true }
 
 [lints]
 workspace = true
 
-[[example]]
-name = "resend_send"
+[package.metadata.docs.rs]
+all-features = true
+targets = ["x86_64-unknown-linux-gnu", "wasm32-unknown-unknown"]
+
+[package.metadata.release]
+release = true

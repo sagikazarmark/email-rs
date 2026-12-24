@@ -8,11 +8,13 @@ use bytes::Bytes;
 use email_kit::transport::transport_option_registry;
 use email_transport::{ErrorKind, TransportError, TransportOptionRegistry};
 use restate_sdk::errors::{HandlerError, TerminalError};
-use restate_sdk::prelude::{Context, ContextSideEffects, HandlerResult, Json, RunFuture};
+use restate_sdk::prelude::Json;
 use restate_sdk::serde::{Deserialize, InputMetadata, OutputMetadata, PayloadMetadata, Serialize};
 use serde::de::DeserializeSeed as _;
 
 use crate::{SendRequest, SendRequestSeed, SendResponse, TransportLookupError, TransportResolver};
+
+pub use handler::ServiceClient;
 
 /// Concrete Restate service implementation over a transport resolver.
 ///
@@ -84,34 +86,47 @@ impl Service {
     }
 }
 
-/// Restate service for queued email delivery.
-///
-/// The service is exposed as `Email.send` through Restate ingress. Callers that
-/// are not running behind Restate should use [`Service::send_request`] to
-/// exercise the same dispatch path without the service protocol.
-#[restate_sdk::service(name = "Email")]
-impl Service {
-    /// Dispatch one queued email request through its selected transport.
-    ///
-    /// # Errors
-    ///
-    /// Returns [`HandlerError`] when the request cannot be decoded, the
-    /// transport key cannot be resolved, or the selected transport fails.
-    /// Unregistered transport option keys are ignored during request decoding.
-    #[handler]
-    async fn send(
-        &self,
-        ctx: Context<'_>,
-        request: SeededJson<SendRequest>,
-    ) -> HandlerResult<Json<SendResponse>> {
-        let request = request
-            .deserialize(self.transport_options.as_ref())
-            .map_err(send_request_deserialize_error_to_handler_error)?;
+#[allow(
+    missing_docs,
+    reason = "the SDK generates a client method without forwarding handler docs"
+)]
+mod handler {
+    use restate_sdk::prelude::{Context, ContextSideEffects, HandlerResult, Json, RunFuture};
 
-        Ok(ctx
-            .run(|| async move { self.send_request(&request).await.map(Json) })
-            .name("send_email")
-            .await?)
+    use super::{
+        SeededJson, SendRequest, SendResponse, Service,
+        send_request_deserialize_error_to_handler_error,
+    };
+
+    /// Restate service for queued email delivery.
+    ///
+    /// The service is exposed as `Email.send` through Restate ingress. Callers that
+    /// are not running behind Restate should use [`Service::send_request`] to
+    /// exercise the same dispatch path without the service protocol.
+    #[restate_sdk::service(name = "Email")]
+    impl Service {
+        /// Dispatch one queued email request through its selected transport.
+        ///
+        /// # Errors
+        ///
+        /// Returns [`HandlerError`](restate_sdk::errors::HandlerError) when the request cannot be decoded, the
+        /// transport key cannot be resolved, or the selected transport fails.
+        /// Unregistered transport option keys are ignored during request decoding.
+        #[handler]
+        async fn send(
+            &self,
+            ctx: Context<'_>,
+            request: SeededJson<SendRequest>,
+        ) -> HandlerResult<Json<SendResponse>> {
+            let request = request
+                .deserialize(self.transport_options.as_ref())
+                .map_err(send_request_deserialize_error_to_handler_error)?;
+
+            Ok(ctx
+                .run(|| async move { self.send_request(&request).await.map(Json) })
+                .name("send_email")
+                .await?)
+        }
     }
 }
 

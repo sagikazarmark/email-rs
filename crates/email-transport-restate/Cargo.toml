@@ -1,12 +1,12 @@
 [package]
 name = "email-transport-restate"
-version = { workspace = true }
+version.workspace = true
 description = "Restate ingress transport implementation for email-transport"
-edition = { workspace = true }
-rust-version = { workspace = true }
-license = { workspace = true }
-repository = { workspace = true }
-homepage = { workspace = true }
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
 keywords = ["email", "restate", "queue", "durable"]
 categories = ["email", "network-programming", "asynchronous"]
 
@@ -28,7 +28,7 @@ serde_json = { workspace = true }
 email-transport-resend = { workspace = true }
 
 tokio = { workspace = true, features = ["macros", "net", "rt-multi-thread"] }
-wiremock = "0.6"
+wiremock = { workspace = true }
 
 [lints]
 workspace = true
@@ -36,3 +36,6 @@ workspace = true
 # Build docs with every compatible public API feature enabled.
 [package.metadata.docs.rs]
 all-features = true
+
+[package.metadata.release]
+release = true

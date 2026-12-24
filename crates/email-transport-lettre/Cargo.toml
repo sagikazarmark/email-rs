@@ -1,12 +1,12 @@
 [package]
 name = "email-transport-lettre"
-version = { workspace = true }
+version.workspace = true
 description = "Lettre SMTP transport implementation for email-transport"
-edition = { workspace = true }
-rust-version = { workspace = true }
-license = { workspace = true }
-repository = { workspace = true }
-homepage = { workspace = true }
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
 keywords = ["email", "lettre", "smtp"]
 categories = ["email", "network-programming"]
 
@@ -20,8 +20,9 @@ rustls-tls = ["lettre/tokio1-rustls-tls"]
 email-message = { workspace = true }
 email-message-wire = { workspace = true }
 email-transport = { workspace = true }
-lettre = { version = "=0.11.23", default-features = false, features = ["smtp-transport", "tokio1"] }
 
+# Keep the exposed SMTP client and the tested SMTP protocol fixes in sync.
+lettre = { version = "=0.11.26", default-features = false, features = ["smtp-transport", "tokio1"] }
 tokio = { workspace = true, features = ["rt", "sync", "time"] }
 
 [dev-dependencies]
@@ -29,13 +30,16 @@ email-transport-test = { workspace = true, features = ["conformance"] }
 
 tokio = { workspace = true, features = ["macros", "rt-multi-thread", "sync", "time"] }
 
-[lints]
-workspace = true
-
 [[example]]
 name = "lettre_send"
 required-features = ["rustls-tls"]
 
+[lints]
+workspace = true
+
 # Build docs with every compatible public API feature enabled.
 [package.metadata.docs.rs]
 all-features = true
+
+[package.metadata.release]
+release = true

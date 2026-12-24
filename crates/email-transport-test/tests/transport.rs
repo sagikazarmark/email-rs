@@ -1,3 +1,5 @@
+//! Check captured send metadata and on-disk message contents.
+
 use std::time::Duration;
 
 use email_message::{Address, Body, EmailAddress, Envelope, Message, OutboundMessage};
@@ -156,7 +158,7 @@ async fn file_transport_writes_structured_send_to_disk() {
         .provider_message_id
         .expect("file path should be set as provider message id");
     let written = std::fs::read(&path).expect("file should be readable");
-    assert!(!written.is_empty());
+    assert!(!written.is_empty(), "expected a nonempty message file");
     assert!(written.starts_with(b"From: "));
 }
 

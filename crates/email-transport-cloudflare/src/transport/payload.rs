@@ -371,7 +371,7 @@ mod tests {
 
         let payload = payload_for(&message);
 
-        assert!(payload.to.is_empty());
+        assert!(payload.to.is_empty(), "unexpected To: {:?}", payload.to);
         assert_eq!(payload.cc, vec![address(None, "cc@example.com")]);
     }
 
@@ -385,7 +385,7 @@ mod tests {
 
         let payload = payload_for(&message);
 
-        assert!(payload.to.is_empty());
+        assert!(payload.to.is_empty(), "unexpected To: {:?}", payload.to);
         assert_eq!(payload.bcc, vec![address(None, "hidden@example.com")]);
     }
 

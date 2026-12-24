@@ -1,3 +1,5 @@
+//! Regression cases for header folding, malformed input and nested MIME parts.
+
 use email_message::{Address, Body, ContentType, Header, Mailbox, Message, MimePart};
 use email_message_wire::{
     MAX_INPUT_BYTES, MAX_MULTIPART_DEPTH, MAX_MULTIPART_PARTS, MessageParseError,
@@ -1472,7 +1474,10 @@ fn parse_accepts_multipart_with_empty_part_between_boundaries() {
     else {
         panic!("expected second leaf part");
     };
-    assert!(second_body.is_empty());
+    assert!(
+        second_body.is_empty(),
+        "unexpected second body: {second_body:?}"
+    );
 }
 
 #[test]

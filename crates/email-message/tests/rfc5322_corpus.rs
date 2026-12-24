@@ -1,3 +1,5 @@
+//! Accepted and rejected address forms from the RFC 5322 grammar.
+
 #[cfg(feature = "serde")]
 use email_message::Message;
 use email_message::{

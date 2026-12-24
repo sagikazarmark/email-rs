@@ -1,3 +1,5 @@
+//! Lookup, routing and fallback behavior for opaque attachment references.
+
 use email_attachment::{
     AttachmentResolver, FallbackResolver, MapResolver, ResolveErrorKind, ResolvedAttachment,
     SchemeDispatch, SchemeRouter,

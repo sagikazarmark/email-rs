@@ -1,3 +1,5 @@
+//! RFC 822 header and body round trips, including Bcc rendering policy.
+
 use email_message::{Address, Body, Mailbox, Message, MessageId};
 use email_message_wire::{RenderOptions, parse_rfc822, render_rfc822, render_rfc822_with};
 use time::OffsetDateTime;

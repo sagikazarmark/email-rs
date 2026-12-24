@@ -1,3 +1,5 @@
+//! Compare parsing costs for addr-specs, mailboxes and address lists.
+
 use std::hint::black_box;
 
 use criterion::{Criterion, criterion_group, criterion_main};
