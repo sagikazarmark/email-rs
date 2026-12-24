@@ -340,8 +340,8 @@ mod tests {
             .and(body_partial_json(json!({
                 "attachments": [{
                     "filename": "report.bin",
-                    "content": payload,
-                    "contentType": "application/octet-stream",
+                    "content": "cmVzb2x2ZWQgYXR0YWNobWVudA==",
+                    "content_type": "application/octet-stream",
                 }]
             })))
             .respond_with(ResponseTemplate::new(200).set_body_json(json!({"id": "resolved-1"})))
@@ -394,8 +394,8 @@ mod tests {
             .and(body_partial_json(json!({
                 "attachments": [{
                     "filename": "report.bin",
-                    "content": payload,
-                    "contentType": "application/octet-stream",
+                    "content": "aW5saW5lIGF0dGFjaG1lbnQ=",
+                    "content_type": "application/octet-stream",
                 }]
             })))
             .respond_with(ResponseTemplate::new(200).set_body_json(json!({"id": "bytes-1"})))

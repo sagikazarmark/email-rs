@@ -1,11 +1,6 @@
 [graph]
 all-features = true
 
-[advisories]
-ignore = [
-  { id = "RUSTSEC-2023-0071", reason = "OpenDAL's reqsign dependencies still require rsa 0.9. Revisit when a fixed version is available." },
-]
-
 [licenses]
 allow = [
   "Apache-2.0",
@@ -18,9 +13,11 @@ allow = [
   "0BSD",
   "Zlib",
 ]
-# Build-time only: reached through const-random-macro, a proc-macro in the
-# OpenDAL S3/GCS signer stack, so it is never linked into a shipped artifact.
 exceptions = [
+  # Build-time only: Restate SDK's typify code generator.
+  { name = "borrow-or-share", allow = ["MIT-0"] },
+  { name = "version-ranges", allow = ["MPL-2.0"] },
+  # Build-time only: const-random-macro in the OpenDAL S3/GCS signer stack.
   { name = "tiny-keccak", allow = ["CC0-1.0"] },
 ]
 

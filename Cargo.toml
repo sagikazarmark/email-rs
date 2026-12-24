@@ -5,7 +5,7 @@ members = ["crates/*"]
 [workspace.package]
 version = "0.10.0"
 edition = "2024"
-rust-version = "1.92"
+rust-version = "1.98"
 license = "MIT OR Apache-2.0"
 repository = "https://github.com/sagikazarmark/email-rs"
 homepage = "https://email-rs.dev"
@@ -28,12 +28,12 @@ restate-email = { path = "crates/restate-email", version = "0.10.0", default-fea
 base64 = "0.23"
 erased-serde = "0.4"
 futures-util = "0.3"
-opendal = { version = "0.59.5", default-features = false }
+opendal = { version = "0.60", default-features = false }
 proptest = "1"
 reqwest = { version = "0.13", default-features = false }
 # Keep the SDK defaults except for the request identity backend. Use the same
 # AWS-LC provider as reqwest instead of the affected RustCrypto dependencies.
-restate-sdk = { version = "0.13", default-features = false, features = ["aws_lc_rs", "http_server", "rand", "tracing-span-filter", "uuid"] }
+restate-sdk = { version = "0.14", default-features = false, features = ["aws_lc_rs", "http_server", "rand", "tracing-span-filter", "uuid"] }
 schemars = "1.2"
 serde = "1"
 serde_json = "1"

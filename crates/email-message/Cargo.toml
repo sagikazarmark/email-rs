@@ -32,7 +32,7 @@ serde = ["dep:base64", "dep:serde", "time/serde"]
 addr-spec = { version = "0.11", features = ["literals"] }
 arbitrary = { version = "1", features = ["derive"], optional = true }
 base64 = { workspace = true, optional = true }
-mail-parser = "0.11"
+mail-parser = "1.0.6"
 schemars = { workspace = true, optional = true }
 serde = { workspace = true, features = ["derive"], optional = true }
 thiserror = { workspace = true }

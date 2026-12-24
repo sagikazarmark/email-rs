@@ -1017,14 +1017,8 @@ fn schemars_outbound_message_schema_matches_message_schema() {
     );
 }
 
-/// `mail_parser` switches the entire To-header to the group-shape as soon
-/// as any group syntax appears, wrapping flat mailboxes that appear
-/// before/between/after named groups into synthetic nameless groups.
-/// Pin that the parser flattens those back so the documented
-/// `address.rs` flatten-path produces the obvious result: an in-order
-/// mix of mailboxes and named groups.
 #[test]
-fn address_list_flattens_mailboxes_around_named_group() {
+fn address_list_preserves_mailboxes_around_named_group() {
     let parsed = "alice@example.com, Team: bob@example.com;, dave@example.com"
         .parse::<AddressList>()
         .expect("mixed mailbox + group list should parse");

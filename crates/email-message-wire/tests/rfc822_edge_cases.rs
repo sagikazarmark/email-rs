@@ -1211,12 +1211,6 @@ fn render_rejects_explicit_boundary_that_collides_with_part_body() {
 
 #[test]
 fn parse_to_header_with_mixed_mailbox_and_group_preserves_all_items() {
-    // mail_parser flips the whole header to a `Group`-shaped result as soon
-    // as any group syntax appears, and wraps flat mailboxes that appear
-    // before/between/after named groups into anonymous `Group{name:None}`
-    // entries. The parser must flatten those back to plain Mailbox items
-    // and preserve the original ordering rather than failing the whole
-    // header.
     let input = concat!(
         "From: from@example.com\r\n",
         "To: alice@example.com, Team: bob@team.com;, dave@example.com\r\n",

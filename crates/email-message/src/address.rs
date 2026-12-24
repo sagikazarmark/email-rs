@@ -6,11 +6,8 @@
 
 use std::fmt::Display;
 use std::str::FromStr;
-use std::sync::OnceLock;
 
 use crate::email::{EmailAddress, EmailAddressParseError};
-
-static ADDRESS_PARSER: OnceLock<mail_parser::MessageParser> = OnceLock::new();
 
 /// A mailbox address with optional display name.
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
@@ -1155,12 +1152,8 @@ impl_address_collection!(
     }
 );
 
-/// Maximum byte length accepted by the address-list parser before
-/// rejecting outright. 64 KiB is far above any realistic header value
-///, RFC 5322 caps physical lines at 998 bytes; even a header folded
-/// across hundreds of continuation lines stays well under this. The
-/// cap exists to prevent the `format!("To: {input}\r\n\r\n")`
-/// allocation amplification on adversarial multi-megabyte input.
+/// Maximum byte length accepted by the address-list parser. The 64 KiB
+/// limit bounds allocations when parsing untrusted header values.
 pub const MAX_ADDRESS_INPUT_BYTES: usize = 64 * 1024;
 
 /// Low-level failures reported by the address parsing backend.
@@ -1179,7 +1172,7 @@ pub enum AddressBackendError {
         /// Maximum accepted input length in bytes.
         max: usize,
     },
-    /// The backend could not parse the synthetic address header.
+    /// The backend could not parse the address header.
     #[error("failed to parse address header")]
     HeaderParse,
     /// The parsed header did not contain address data.
@@ -1265,44 +1258,23 @@ fn parse_address_items(input: &str) -> Result<Vec<Address>, AddressBackendError>
         return Err(AddressBackendError::InputContainsRawNewlines);
     }
 
-    let raw = format!("To: {input}\r\n\r\n");
-    let parser =
-        ADDRESS_PARSER.get_or_init(|| mail_parser::MessageParser::new().with_address_headers());
-    let message = parser
-        .parse_headers(raw.as_bytes())
-        .ok_or(AddressBackendError::HeaderParse)?;
-    let parsed = message.to().ok_or(AddressBackendError::MissingAddress)?;
-
-    match parsed {
-        mail_parser::Address::List(list) => list
-            .iter()
-            .map(convert_mailbox)
-            .map(|result| result.map(Address::Mailbox))
-            .collect(),
-        // mail_parser switches the whole header to the `Group` shape as soon
-        // as any group syntax appears, and wraps flat mailboxes that appear
-        // before/between/after named groups into a synthetic
-        // `Group { name: None, ... }`. Flatten those back to `Mailbox`
-        // entries so a mixed header like
-        // `alice@example.com, Team: bob@team.com;, dave@example.com`
-        // produces three items in order rather than a parse error.
-        mail_parser::Address::Group(groups) => {
-            let mut items = Vec::with_capacity(groups.len());
-            for group in groups {
-                if group.name.is_some() {
-                    items.push(Address::Group(convert_group(group)?));
-                } else {
-                    for addr in &group.addresses {
-                        items.push(Address::Mailbox(convert_mailbox(addr)?));
-                    }
-                }
+    let parsed = mail_parser::HeaderForm::Addresses.parse(input.as_bytes());
+    let addresses = parsed
+        .value()
+        .as_address()
+        .ok_or(AddressBackendError::MissingAddress)?;
+    addresses
+        .iter()
+        .map(|item| match item {
+            mail_parser::Address::Mailbox(mailbox) => {
+                convert_mailbox(mailbox).map(Address::Mailbox)
             }
-            Ok(items)
-        }
-    }
+            mail_parser::Address::Group(group) => convert_group(group).map(Address::Group),
+        })
+        .collect()
 }
 
-fn convert_mailbox(value: &mail_parser::Addr<'_>) -> Result<Mailbox, AddressBackendError> {
+fn convert_mailbox(value: mail_parser::Mailbox<'_>) -> Result<Mailbox, AddressBackendError> {
     let raw_email = value
         .address()
         .ok_or(AddressBackendError::MissingAddrSpec)?;
@@ -1319,14 +1291,13 @@ fn convert_mailbox(value: &mail_parser::Addr<'_>) -> Result<Mailbox, AddressBack
     })
 }
 
-fn convert_group(value: &mail_parser::Group<'_>) -> Result<Group, AddressBackendError> {
+fn convert_group(value: mail_parser::Group<'_>) -> Result<Group, AddressBackendError> {
     let name = value
-        .name
-        .as_deref()
+        .name()
         .ok_or(AddressBackendError::GroupMissingName)?
         .to_owned();
-    let mut members = Vec::with_capacity(value.addresses.len());
-    for (index, member) in value.addresses.iter().enumerate() {
+    let mut members = Vec::with_capacity(value.len());
+    for (index, member) in value.mailboxes().enumerate() {
         let mailbox = convert_mailbox(member).map_err(|error| match error {
             AddressBackendError::MissingAddrSpec => {
                 AddressBackendError::GroupMemberMissingAddrSpec { index }

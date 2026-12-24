@@ -101,7 +101,7 @@ async fn non_json_error_body_maps_to_provider_parse_failure() {
         .await
         .expect_err("non-JSON 502 body must surface as a provider parse failure");
     assert_eq!(error.kind, ErrorKind::TransientProvider);
-    assert_eq!(error.http_status, None);
+    assert_eq!(error.http_status, Some(502));
     assert!(error.is_retryable());
     assert!(error.provider_error_code.is_none());
     assert!(
@@ -113,11 +113,6 @@ async fn non_json_error_body_maps_to_provider_parse_failure() {
 
 #[tokio::test]
 async fn http_500_with_2xx_json_status_code_does_not_surface_as_success() {
-    // NEW-D: a misbehaving Resend response of HTTP 500 with
-    // `{"statusCode": 200}` must not cause `with_http_status(200)`,
-    // implying the send succeeded. `resend-rs` exposes only the JSON status
-    // here, so the adapter drops success-class statuses from the typed HTTP
-    // slot and treats the error as transient provider misbehavior.
     let server = MockServer::start().await;
     Mock::given(method("POST"))
         .and(path("/emails"))
@@ -133,7 +128,7 @@ async fn http_500_with_2xx_json_status_code_does_not_surface_as_success() {
         .send(&sample_message(), &SendOptions::default())
         .await
         .expect_err("misbehaving 500 must still surface as a failure");
-    assert_eq!(error.http_status, None);
+    assert_eq!(error.http_status, Some(500));
     assert_eq!(error.kind, ErrorKind::TransientProvider);
     assert!(error.is_retryable());
 }
