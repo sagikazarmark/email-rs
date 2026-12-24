@@ -51,7 +51,7 @@ thiserror = { workspace = true }
 http = "1"
 http-body-util = "0.1"
 prost = "0.14"
-restate-sdk-shared-core = "7.0"
+restate-sdk-shared-core = "8.2"
 serde_json = { workspace = true }
 tokio = { workspace = true, features = ["macros", "net", "rt-multi-thread", "sync", "time"] }
 
