@@ -1,3 +1,5 @@
+//! Send a tagged message through Resend with an optional template and an idempotency key.
+
 use email_message::{Address, Body, Message};
 use email_transport::{IdempotencyKey, SendOptions, Transport};
 use email_transport_resend::{ResendSendOptions, ResendTemplate, ResendTransport};

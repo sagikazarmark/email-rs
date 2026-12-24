@@ -143,7 +143,11 @@ mod tests {
             .expect("configuration should parse");
 
         assert!(config.attachments.is_none());
-        assert!(config.identity_keys.is_empty());
+        assert!(
+            config.identity_keys.is_empty(),
+            "unexpected identity keys: {:?}",
+            config.identity_keys
+        );
     }
 
     #[cfg(feature = "transport-resend")]

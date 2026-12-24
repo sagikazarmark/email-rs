@@ -1,3 +1,5 @@
+//! Exercise `OpenDAL` reads, size limits and storage error classification.
+
 use std::sync::Arc;
 
 use email_attachment::{AttachmentResolver, ResolveErrorKind, SchemeRouter};

@@ -1,4 +1,3 @@
 [advisories]
-ignore = [
-  "RUSTSEC-2023-0071",
-]
+# OpenDAL's reqsign dependencies still require rsa 0.9.
+ignore = ["RUSTSEC-2023-0071"]

@@ -1,3 +1,5 @@
+//! Check that the public message types can be generated from arbitrary inputs.
+
 #[cfg(feature = "arbitrary")]
 #[test]
 fn arbitrary_feature_compiles_for_core_types() {

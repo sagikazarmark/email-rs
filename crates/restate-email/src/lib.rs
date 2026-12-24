@@ -5,7 +5,7 @@
 //! boundary through the registry-driven [`SendRequestSeed`], using the
 //! provider-keyed wire representation owned by `email-transport`.
 //!
-//! The Restate service adapter is available as [`Service`] with the
+//! The Restate service adapter is available as `Service` with the
 //! `service` feature. The caller-side ingress transport lives in the
 //! [`email-transport-restate`](https://docs.rs/email-transport-restate)
 //! crate, which submits this contract through Restate ingress without
@@ -66,7 +66,7 @@
 //! # Platform support
 //!
 //! This crate targets native Restate workers. Transport implementations may
-//! support additional platforms, but [`Service`] depends on Restate's
+//! support additional platforms, but `Service` depends on Restate's
 //! native endpoint/runtime integration.
 //!
 //! # Examples
@@ -75,7 +75,7 @@
 //!   builds a worker with a custom transport and optional identity-key
 //!   verification.
 //! - [`restate_resend_worker`](https://github.com/sagikazarmark/email-rs/blob/main/crates/restate-email/examples/restate_resend_worker.rs)
-//!   wires [`email_kit::transport::resend::ResendTransport`] into the service;
+//!   wires [`ResendTransport`](https://docs.rs/email-transport-resend) into the service;
 //!   it requires the `transport-resend` feature.
 
 mod contract;

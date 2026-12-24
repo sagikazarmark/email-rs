@@ -1,12 +1,12 @@
 [package]
 name = "email-transport-test"
-version = { workspace = true }
+version = "0.0.0"
 description = "First-party test transports and conformance helpers for email-transport"
-edition = { workspace = true }
-rust-version = { workspace = true }
-license = { workspace = true }
-repository = { workspace = true }
-homepage = { workspace = true }
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
 keywords = ["email", "transport", "testing"]
 categories = ["email", "development-tools::testing"]
 publish = false
@@ -23,11 +23,8 @@ email-transport = { workspace = true }
 time = { workspace = true, optional = true }
 
 [dev-dependencies]
-tempfile = "3"
+tempfile = { workspace = true }
 tokio = { workspace = true, features = ["macros", "rt-multi-thread"] }
 
 [lints]
 workspace = true
-
-[package.metadata.release]
-release = false

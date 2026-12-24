@@ -547,8 +547,10 @@ impl Attachment {
 /// frames of attachment-wrapping when inline and/or regular
 /// attachments are present, as a defensive backstop; other consumers
 /// (caller code that walks the tree itself) must defend themselves.
-/// See [`MimePart`] for the matching caveat on the
-/// leaf type.
+#[cfg_attr(
+    feature = "mime",
+    doc = "See [`MimePart`] for the matching caveat on the leaf type."
+)]
 #[cfg_attr(feature = "arbitrary", derive(arbitrary::Arbitrary))]
 #[derive(Clone, Debug, PartialEq, Eq)]
 #[non_exhaustive]
@@ -1254,7 +1256,7 @@ impl Message {
     /// The gate covers top-level message fields (`from`, `sender`,
     /// recipients, `subject`, custom `headers`) and the `attachments`
     /// list (filename and content-id byte discipline). It does **not**
-    /// recurse into [`Body::Mime`] payloads: MIME-tree fields the typed
+    /// recurse into `Body::Mime` payloads: MIME-tree fields the typed
     /// wrappers leave unvalidated at construction (notably
     /// `MimePart::Multipart`'s `boundary: Option<String>`, which is
     /// lazy-checked by the wire renderer's `validate_boundary` at
@@ -1825,11 +1827,28 @@ mod tests {
             .expect("defaulted collection fields should be optional on the wire");
 
         assert_eq!(outbound.as_message().to().len(), 1);
-        assert!(outbound.as_message().cc().is_empty());
-        assert!(outbound.as_message().bcc().is_empty());
-        assert!(outbound.as_message().reply_to().is_empty());
-        assert!(outbound.as_message().headers().is_empty());
-        assert!(outbound.as_message().attachments().is_empty());
+        let message = outbound.as_message();
+        assert!(message.cc().is_empty(), "unexpected Cc: {:?}", message.cc());
+        assert!(
+            message.bcc().is_empty(),
+            "unexpected Bcc: {:?}",
+            message.bcc()
+        );
+        assert!(
+            message.reply_to().is_empty(),
+            "unexpected Reply-To: {:?}",
+            message.reply_to()
+        );
+        assert!(
+            message.headers().is_empty(),
+            "unexpected headers: {:?}",
+            message.headers()
+        );
+        assert!(
+            message.attachments().is_empty(),
+            "unexpected attachments: {:?}",
+            message.attachments()
+        );
     }
 
     #[test]

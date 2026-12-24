@@ -2,18 +2,32 @@
 
 [![crates.io](https://img.shields.io/crates/v/email-transport-restate?style=flat-square)](https://crates.io/crates/email-transport-restate)
 [![docs.rs](https://img.shields.io/docsrs/email-transport-restate?style=flat-square)](https://docs.rs/email-transport-restate)
+[![Rust version](https://img.shields.io/crates/msrv/email-transport-restate?style=flat-square)](https://crates.io/crates/email-transport-restate)
 
 **Restate ingress transport for outbound email delivery.**
 
-## Quick Start
+Part of [email-rs](https://github.com/sagikazarmark/email-rs).
+
+## Quick start
+
+```bash
+cargo add email-transport-restate email-transport
+```
+
+Put this in `src/main.rs` and run `cargo run`. It prints `Delivery mode: Queued`
+without contacting the local Restate server.
 
 ```rust
 use email_transport_restate::{RestateTransport, TransportKey};
 
-let transport = RestateTransport::new(
-    TransportKey::new("transactional")?,
-    "http://127.0.0.1:8080".parse()?,
-);
+fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let transport = RestateTransport::new(
+        TransportKey::new("transactional")?,
+        "http://127.0.0.1:8080".parse()?,
+    );
+    println!("Delivery mode: {:?}", transport.invocation_mode());
+    Ok(())
+}
 ```
 
 `RestateTransport` implements `email_transport::Transport`, so the same
@@ -22,7 +36,44 @@ provider adapter. The wire contract it submits (and the worker that consumes
 it) live in [`restate-email`](https://crates.io/crates/restate-email); this
 crate never depends on `restate-sdk`.
 
-## Invocation Modes
+## Examples
+
+- The [local ingress client](examples/invoke_local_worker.rs) sends its
+  reference-backed attachment to `http://127.0.0.1:8080/restate/call/Email/send`
+  by default: `cargo run -p email-transport-restate --example invoke_local_worker`.
+  Set `RESTATE_INGRESS_URL` to override the ingress URL and `RESTATE_AUTH_TOKEN`
+  to authenticate.
+- The [interchangeable transport example](examples/direct_or_restate.rs) sends
+  through the same application function with either a direct Resend transport
+  or `RestateTransport`: `cargo run -p email-transport-restate --example direct_or_restate`.
+  Set `EMAIL_TO` in both modes, `RESTATE_INGRESS_URL` to select Restate (add
+  `RESTATE_WAIT=1` to wait for the worker's report, `RESTATE_AUTH_TOKEN` to
+  authenticate), or `RESEND_API_KEY` for direct delivery.
+
+## Feature flags
+
+| Feature | Default | Description |
+|---|:---:|---|
+| `default` | ✅ | Use the default `reqwest` client stack. Disable it to choose HTTP/TLS features explicitly. |
+| `schemars` | | Derive JSON Schema for the re-exported `restate-email` queue payload types. |
+
+## Compatibility
+
+The transport targets the `/restate/call` and `/restate/send` ingress paths
+introduced in Restate 1.7. Telling a terminal worker error apart from an
+ingress-level failure relies on the `x-restate-error-source` header and the
+`source`/`code` fields of the error body, which Restate emits since 1.7.4.
+Against 1.7.0 through 1.7.3 that discriminator is absent, so every error
+response is classified by its HTTP status alone: `5xx` is reported as a
+retryable `ErrorKind::TransientProvider` and any other status follows
+`ErrorKind::from_http_status`. In particular, a worker's `500` surfaces as
+`TransientProvider` rather than `Internal`, and its `404` for an unknown
+transport key surfaces as `PermanentProvider` rather than `Validation`.
+
+The crate compiles for native and `wasm32` targets supported by the selected
+`reqwest` backend.
+
+## Invocation modes
 
 `RestateTransport` follows a send as far as its `InvocationMode` says:
 
@@ -108,44 +159,6 @@ ingress hop (structured sends and ingress idempotency); everything about the
 worker is a deployment assertion made on the builder. Unresolved attachment
 references remain disabled by default and can be asserted with
 `.attachment_references(true)` when the worker has a resolver configured.
-
-## Examples
-
-- The [local ingress client](examples/invoke_local_worker.rs) sends its
-  reference-backed attachment to `http://127.0.0.1:8080/restate/call/Email/send`
-  by default: `cargo run -p email-transport-restate --example invoke_local_worker`.
-  Set `RESTATE_INGRESS_URL` to override the ingress URL and `RESTATE_AUTH_TOKEN`
-  to authenticate.
-- The [interchangeable transport example](examples/direct_or_restate.rs) sends
-  through the same application function with either a direct Resend transport
-  or `RestateTransport`: `cargo run -p email-transport-restate --example direct_or_restate`.
-  Set `EMAIL_TO` in both modes, `RESTATE_INGRESS_URL` to select Restate (add
-  `RESTATE_WAIT=1` to wait for the worker's report, `RESTATE_AUTH_TOKEN` to
-  authenticate), or `RESEND_API_KEY` for direct delivery.
-
-## Feature Flags
-
-The default feature set enables the default `reqwest` client stack. Disable
-default features to choose `reqwest`'s transport/TLS features explicitly.
-
-- `schemars`: forwards JSON Schema derivation to the re-exported
-  `restate-email` queue payload types.
-
-## Compatibility
-
-The transport targets the `/restate/call` and `/restate/send` ingress paths
-introduced in Restate 1.7. Telling a terminal worker error apart from an
-ingress-level failure relies on the `x-restate-error-source` header and the
-`source`/`code` fields of the error body, which Restate emits since 1.7.4.
-Against 1.7.0 through 1.7.3 that discriminator is absent, so every error
-response is classified by its HTTP status alone: `5xx` is reported as a
-retryable `ErrorKind::TransientProvider` and any other status follows
-`ErrorKind::from_http_status`. In particular, a worker's `500` surfaces as
-`TransientProvider` rather than `Internal`, and its `404` for an unknown
-transport key surfaces as `PermanentProvider` rather than `Validation`.
-
-The crate compiles for native and `wasm32` targets supported by the selected
-`reqwest` backend.
 
 ## License
 

@@ -1,17 +1,18 @@
 [package]
 name = "email-message"
-version = { workspace = true }
+version.workspace = true
 description = "Typed outbound email message and address model"
-edition = { workspace = true }
-rust-version = { workspace = true }
-license = { workspace = true }
-repository = { workspace = true }
-homepage = { workspace = true }
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
 keywords = ["email", "mail", "message", "rfc5322"]
 categories = ["data-structures", "email"]
 
 [features]
 default = []
+arbitrary = ["dep:arbitrary"]
 # Enables [`mime_types::MimePart`], the multipart/leaf MIME tree used by full-
 # message rendering in `email-message-wire`. **Does not pull the third-
 # party `mime` crate**, `email-message`'s MIME types are entirely
@@ -21,17 +22,16 @@ default = []
 # `ContentDisposition`) are always available regardless of feature
 # flags.
 mime = []
-serde = ["dep:base64", "dep:serde", "time/serde"]
-schemars = ["dep:schemars"]
-arbitrary = ["dep:arbitrary"]
 # Accept RFC 5322 string address forms in serde and JSON Schema in addition
 # to the typed address object shape.
 rfc5322-string-compat = []
+schemars = ["dep:schemars"]
+serde = ["dep:base64", "dep:serde", "time/serde"]
 
 [dependencies]
 addr-spec = { version = "0.10", features = ["literals"] }
 arbitrary = { version = "1", features = ["derive"], optional = true }
-base64 = { version = "0.23", optional = true }
+base64 = { workspace = true, optional = true }
 mail-parser = "0.11"
 schemars = { workspace = true, optional = true }
 serde = { workspace = true, features = ["derive"], optional = true }
@@ -44,13 +44,16 @@ proptest = { workspace = true }
 serde_json = { workspace = true }
 time = { workspace = true, features = ["parsing"] }
 
-[lints]
-workspace = true
-
 [[bench]]
 name = "parsing"
 harness = false
 
+[lints]
+workspace = true
+
 # Build docs with every compatible public API feature enabled.
 [package.metadata.docs.rs]
 all-features = true
+
+[package.metadata.release]
+release = true

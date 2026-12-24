@@ -1,12 +1,12 @@
 [package]
 name = "email-attachment-opendal"
-version = { workspace = true }
+version.workspace = true
 description = "OpenDAL attachment resolver for email-rs"
-edition = { workspace = true }
-rust-version = { workspace = true }
-license = { workspace = true }
-repository = { workspace = true }
-homepage = { workspace = true }
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
 keywords = ["email", "attachment", "storage", "opendal"]
 categories = ["email", "filesystem"]
 
@@ -22,12 +22,15 @@ services-s3 = ["opendal/services-s3"]
 [dependencies]
 email-attachment = { workspace = true }
 email-message = { workspace = true }
-opendal = { workspace = true }
 
 futures-util = { workspace = true }
+opendal = { workspace = true }
 
 [dev-dependencies]
 tokio = { workspace = true, features = ["macros", "rt-multi-thread"] }
 
 [lints]
 workspace = true
+
+[package.metadata.release]
+release = true

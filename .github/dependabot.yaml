@@ -2,7 +2,10 @@ version: 2
 
 updates:
   - package-ecosystem: cargo
-    directory: /
+    directories:
+      - /
+      - /crates/email-message/fuzz
+      - /examples/cloudflare-worker
     schedule:
       interval: daily
     groups:

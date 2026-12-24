@@ -2,12 +2,19 @@
 
 [![crates.io](https://img.shields.io/crates/v/email-message-wire?style=flat-square)](https://crates.io/crates/email-message-wire)
 [![docs.rs](https://img.shields.io/docsrs/email-message-wire?style=flat-square)](https://docs.rs/email-message-wire)
+[![Rust version](https://img.shields.io/crates/msrv/email-message-wire?style=flat-square)](https://crates.io/crates/email-message-wire)
 
 **RFC822 and MIME parsing and rendering for `email-message`.**
 
+Part of [email-rs](https://github.com/sagikazarmark/email-rs).
+
 This crate has no optional feature flags.
 
-## Quick Start
+## Quick start
+
+```bash
+cargo add email-message-wire
+```
 
 ```rust
 use email_message_wire::{parse_rfc822, render_rfc822};
@@ -22,14 +29,14 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 }
 ```
 
-## Scope Contract
+## Scope
 
 - Parses RFC822 messages into the typed `email_message::Message` model.
 - Renders typed messages as RFC822 and MIME wire data.
 - Handles MIME structure, attachment encoding, RFC2047 encoded words, and related transport-safe formatting.
 - Enables `email-message`'s `mime` feature because full MIME-tree rendering requires `MimePart`.
 
-## Key Behaviors
+## Rendering behavior
 
 - `render_rfc822` strips `Bcc` by default so messages are safe for SMTP or raw delivery.
 - `render_rfc822_with` and `RenderOptions` allow intentional non-default policies such as retaining `Bcc`.

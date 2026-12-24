@@ -1,3 +1,5 @@
+//! Regression coverage for comments embedded in RFC 5322 mailboxes.
+
 use email_message::Mailbox;
 
 #[derive(Clone, Copy)]

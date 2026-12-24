@@ -1,3 +1,5 @@
+//! Host a Restate worker that delivers queued messages through Resend.
+
 use std::time::Duration;
 
 use email_kit::transport::resend::ResendTransport;

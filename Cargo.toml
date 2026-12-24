@@ -1,6 +1,6 @@
 [workspace]
-members = ["crates/*"]
 resolver = "3"
+members = ["crates/*"]
 
 [workspace.package]
 version = "0.10.0"
@@ -22,34 +22,50 @@ email-transport = { path = "crates/email-transport", version = "0.10.0", default
 email-transport-cloudflare = { path = "crates/email-transport-cloudflare", version = "0.10.0", default-features = false }
 email-transport-lettre = { path = "crates/email-transport-lettre", version = "0.10.0", default-features = false }
 email-transport-resend = { path = "crates/email-transport-resend", version = "0.10.0", default-features = false }
-email-transport-restate = { path = "crates/email-transport-restate", version = "0.10.0", default-features = false }
 email-transport-test = { path = "crates/email-transport-test", default-features = false }
 restate-email = { path = "crates/restate-email", version = "0.10.0", default-features = false }
 
+base64 = "0.23"
 erased-serde = "0.4"
 futures-util = "0.3"
 opendal = { version = "0.58.2", default-features = false }
 proptest = "1"
 reqwest = { version = "0.13", default-features = false }
-restate-sdk = "0.12"
+# Keep the SDK defaults except for the request identity backend. Use the same
+# AWS-LC provider as reqwest instead of the affected RustCrypto dependencies.
+restate-sdk = { version = "0.12", default-features = false, features = ["aws_lc_rs", "http_server", "rand", "tracing-span-filter", "uuid"] }
 schemars = "1.2"
 serde = "1"
 serde_json = "1"
 serde_path_to_error = "0.1"
+tempfile = "3"
 thiserror = "2"
 time = { version = "0.3", default-features = false }
 tokio = "1"
+tracing-subscriber = "0.3"
+url = "2"
+wiremock = "0.6"
 
 [workspace.lints.rust]
+missing_docs = "warn"
 unsafe_code = "forbid"
 
 [workspace.lints.clippy]
 all = { level = "warn", priority = -1 }
 pedantic = { level = "warn", priority = -1 }
+# Resolving and sending must stay lazy, even for in-memory implementations.
+unused_async_trait_impl = "allow"
+
+[workspace.lints.rustdoc]
+broken_intra_doc_links = "deny"
 
 [workspace.metadata.release]
+# Only public crates opt in to coordinated releases.
+release = false
 sign-commit = true
-sign-tag = true
 shared-version = true
+consolidate-commits = true
+allow-branch = ["main"]
+pre-release-commit-message = "chore: release v{{version}}"
 tag-message = "Release {{version}}"
 tag-name = "v{{version}}"

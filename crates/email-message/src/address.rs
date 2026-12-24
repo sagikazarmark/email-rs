@@ -1140,7 +1140,8 @@ impl_address_collection!(
     Mailbox,
     MailboxParseError,
     |s| {
-        let addresses = parse_address_items(s).map_err(|source| MailboxParseError::Backend { source })?;
+        let addresses =
+            parse_address_items(s).map_err(|source| MailboxParseError::Backend { source })?;
         let mut items = Vec::with_capacity(addresses.len());
 
         for address in addresses {

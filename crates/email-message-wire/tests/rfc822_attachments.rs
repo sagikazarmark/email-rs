@@ -1,3 +1,5 @@
+//! Verify MIME nesting and encoding for regular and inline attachments.
+
 use email_message::{
     Address, Attachment, AttachmentReference, Body, ContentType, Disposition, Mailbox, Message,
 };

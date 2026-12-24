@@ -58,6 +58,7 @@ impl ResendTransport {
     }
 
     /// Return the underlying `resend-rs` client.
+    #[must_use]
     pub const fn client(&self) -> &Resend {
         &self.client
     }

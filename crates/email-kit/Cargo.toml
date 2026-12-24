@@ -1,14 +1,14 @@
 [package]
 name = "email-kit"
-version = { workspace = true }
+version.workspace = true
 description = "Convenience facade for the email-rs crates"
-edition = { workspace = true }
-rust-version = { workspace = true }
-license = { workspace = true }
-repository = { workspace = true }
-homepage = { workspace = true }
-keywords = { workspace = true }
-categories = { workspace = true }
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+keywords.workspace = true
+categories.workspace = true
 
 [features]
 default = [
@@ -53,3 +53,6 @@ workspace = true
 # Build docs with every compatible public API feature enabled.
 [package.metadata.docs.rs]
 all-features = true
+
+[package.metadata.release]
+release = true

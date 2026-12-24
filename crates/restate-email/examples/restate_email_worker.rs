@@ -1,3 +1,5 @@
+//! Host a Restate worker that resolves an in-memory attachment and simulates delivery.
+
 use std::time::Duration;
 
 use email_kit::attachment::{AttachmentResolvingTransport, MapResolver, SchemeRouter};

@@ -11,7 +11,7 @@ every `To`/`Cc`/`Bcc` recipient, display names travel as `{ name, email }` objec
 attachments go as typed arrays, and Cloudflare returns exactly one `messageId`, which becomes
 `SendReport::provider_message_id`. The legacy raw `EmailMessage` path cannot do this (see below).
 
-The `worker` 0.8 generated builder (`SendEmailBuilder::builder*`) types recipients as bare
+The `worker` 0.9 generated builder (`SendEmailBuilder::builder*`) types recipients as bare
 `&str`/`&[String]` and requires a `to` value, whereas the runtime's own type definitions
 (`workerd/types/defines/email.d.ts`, `EmailDestinations`) make each of `to`, `cc` and `bcc`
 optional, accept `(string | EmailAddress)[]` for all three, and require only that at least one is

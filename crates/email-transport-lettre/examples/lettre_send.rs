@@ -1,3 +1,5 @@
+//! Submit a message to `SMTP_TO` through the relay configured by `SMTP_URL`.
+
 use email_message::{Address, Body, Message};
 use email_transport::{SendOptions, Transport};
 use email_transport_lettre::LettreTransport;

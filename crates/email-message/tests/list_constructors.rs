@@ -1,3 +1,5 @@
+//! Construct typed address lists from borrowed strings and collections.
+
 use email_message::{AddressList, MailboxList};
 
 #[test]

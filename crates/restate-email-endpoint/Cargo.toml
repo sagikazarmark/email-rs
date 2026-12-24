@@ -1,19 +1,14 @@
 [package]
 name = "restate-email-endpoint"
-version = { workspace = true }
+version.workspace = true
 description = "Standalone endpoint hosting the email service for Restate"
-edition = { workspace = true }
-rust-version = { workspace = true }
-license = { workspace = true }
-repository = { workspace = true }
-homepage = { workspace = true }
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
 keywords = ["email", "endpoint", "restate", "queue"]
 categories = ["email", "asynchronous"]
-
-[[bin]]
-name = "restate-email"
-path = "src/main.rs"
-doc = false
 
 [features]
 default = ["minimal", "transport-all"]
@@ -66,13 +61,21 @@ restate-sdk = { workspace = true }
 serde = { workspace = true, features = ["derive"] }
 tokio = { workspace = true, features = ["macros", "rt-multi-thread"] }
 tracing = "0.1"
-tracing-subscriber = { version = "0.3", features = ["env-filter"] }
-url = { version = "2", features = ["serde"] }
+tracing-subscriber = { workspace = true, features = ["env-filter"] }
+url = { workspace = true, features = ["serde"] }
 
 [dev-dependencies]
 serde_json = { workspace = true }
-tempfile = "3"
-wiremock = "0.6"
+tempfile = { workspace = true }
+wiremock = { workspace = true }
+
+[[bin]]
+name = "restate-email"
+path = "src/main.rs"
+doc = false
 
 [lints]
 workspace = true
+
+[package.metadata.release]
+release = true

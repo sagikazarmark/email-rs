@@ -1,9 +1,13 @@
+/.git/
 /.devenv*
 /.direnv/
 .env
 .env.local
 .pre-commit-config.yaml
 devenv.local.nix
-/target/
+**/target/
+**/.wrangler/
+**/node_modules/
+/examples/cloudflare-worker/build/
 /var/
-/restate-email.toml
+**/restate-email.toml

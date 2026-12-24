@@ -26,13 +26,13 @@
 //!
 //! No features are enabled by default.
 //!
-//! - `mime` exposes [`MimePart`], the low-level MIME tree. The other MIME value
+//! - `mime` exposes `MimePart`, the low-level MIME tree. The other MIME value
 //!   types are always available. The `email-message-wire` crate enables this
 //!   feature on its dependency because rendering needs the tree.
 //! - `serde` implements serialization and deserialization for public model
 //!   types. Binary attachment and MIME bodies use padded base64 strings.
 //! - `schemars` implements JSON Schema generation. When combined with `mime`,
-//!   schemas include [`MimePart`].
+//!   schemas include `MimePart`.
 //! - `arbitrary` implements `arbitrary::Arbitrary` for generated test data,
 //!   including feature-gated model types that are also enabled.
 //! - `rfc5322-string-compat` lets `serde` deserializers and `schemars` schemas

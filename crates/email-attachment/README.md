@@ -2,10 +2,17 @@
 
 [![crates.io](https://img.shields.io/crates/v/email-attachment?style=flat-square)](https://crates.io/crates/email-attachment)
 [![docs.rs](https://img.shields.io/docsrs/email-attachment?style=flat-square)](https://docs.rs/email-attachment)
+[![Rust version](https://img.shields.io/crates/msrv/email-attachment?style=flat-square)](https://crates.io/crates/email-attachment)
 
 **Attachment preparation for provider-neutral outbound email.**
 
-## Quick Start
+Part of [email-rs](https://github.com/sagikazarmark/email-rs).
+
+## Quick start
+
+```bash
+cargo add email-attachment email-message
+```
 
 ```rust
 use email_attachment::{AttachmentResolver, MapResolver};

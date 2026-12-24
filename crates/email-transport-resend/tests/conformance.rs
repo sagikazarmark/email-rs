@@ -1,3 +1,5 @@
+//! Exercise the shared transport contract against the Resend adapter.
+
 use email_transport::{SendOptions, Transport};
 use email_transport_resend::ResendTransport;
 use email_transport_test::conformance::{EXPECTED_ACCEPTED, conformance_message};

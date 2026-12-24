@@ -1,3 +1,5 @@
+//! Verify queued and synchronous delivery against a mock Restate ingress.
+
 use std::time::Duration;
 
 use email_message::{Address, Body, Envelope, Message, OutboundMessage};

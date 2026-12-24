@@ -1,3 +1,5 @@
+//! Invoke the sample Restate worker through ingress and verify its delivery report.
+
 use std::time::Duration;
 
 use email_message::ContentType;

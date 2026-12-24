@@ -1,3 +1,5 @@
+//! Check that formatting and reparsing generated addresses preserves their values.
+
 use email_message::{AddressList, Mailbox};
 use proptest::prelude::*;
 

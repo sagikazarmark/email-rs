@@ -4,9 +4,9 @@ version = 4
 
 [[package]]
 name = "addr-spec"
-version = "0.9.1"
+version = "0.10.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "4feea90a42060f011b2a650a7c3d415fb67aaffbca097b6a55b4a61db16e62b9"
+checksum = "3315a52895bafa1c10cc83aa8ef27b591b03584280404a718f6f2e2e65fe5f30"
 dependencies = [
  "rustc_version",
  "unicode-normalization",
@@ -44,7 +44,7 @@ checksum = "7cd812cc2bc1d69d4764bd80df88b4317eaef9e773c75226407d9bc0876b211c"
 
 [[package]]
 name = "email-message"
-version = "0.7.0"
+version = "0.10.0"
 dependencies = [
  "addr-spec",
  "mail-parser",
@@ -286,9 +286,9 @@ checksum = "e6e4313cd5fcd3dad5cafa179702e2b244f760991f45397d14d4ebf38247da75"
 
 [[package]]
 name = "unicode-normalization"
-version = "0.1.25"
+version = "0.1.26"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "5fd4f6878c9cb28d874b009da9e8d183b5abc80117c40bbd187a1fde336be6e8"
+checksum = "75cd3fb03d5288b3ba9a1ee103ac7e9cbb59f0b03d64f8ddfcc04dd42758a85d"
 dependencies = [
  "tinyvec",
 ]

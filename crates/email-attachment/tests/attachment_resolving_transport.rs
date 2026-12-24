@@ -1,3 +1,5 @@
+//! Verify when the resolving transport borrows a message or delegates an owned copy.
+
 use std::sync::{Arc, Mutex, PoisonError};
 
 use email_attachment::{

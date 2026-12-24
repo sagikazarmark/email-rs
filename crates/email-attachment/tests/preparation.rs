@@ -1,3 +1,5 @@
+//! Attachment materialization, metadata preservation and byte limits.
+
 use email_attachment::{AttachmentLimits, MapResolver, ResolveErrorKind, prepare_attachments};
 use email_message::{
     Address, Attachment, AttachmentBody, AttachmentReference, Body, ContentType, Disposition,

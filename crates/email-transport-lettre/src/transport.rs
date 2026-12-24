@@ -566,7 +566,11 @@ mod tests {
             .expect_err("empty recipient list fails");
 
         assert_eq!(error.kind, ErrorKind::Validation);
-        assert!(stub.messages().await.is_empty());
+        let messages = stub.messages().await;
+        assert!(
+            messages.is_empty(),
+            "unexpected SMTP messages: {messages:?}"
+        );
     }
 
     #[tokio::test]
