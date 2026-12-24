@@ -4,9 +4,9 @@ version = 4
 
 [[package]]
 name = "addr-spec"
-version = "0.10.5"
+version = "0.11.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "3315a52895bafa1c10cc83aa8ef27b591b03584280404a718f6f2e2e65fe5f30"
+checksum = "f91bbc038868c00d5437bd4176c8fa467a4231afc1abb2d512beceee490fc325"
 dependencies = [
  "rustc_version",
  "unicode-normalization",
