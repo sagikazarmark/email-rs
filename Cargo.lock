@@ -866,7 +866,7 @@ checksum = "0e9c71c2167ca323c882b99918929403426e2373ea17242ff5653e0d5e1058be"
 
 [[package]]
 name = "email-attachment"
-version = "0.10.0"
+version = "0.11.0"
 dependencies = [
  "email-message",
  "email-transport",
@@ -876,7 +876,7 @@ dependencies = [
 
 [[package]]
 name = "email-attachment-opendal"
-version = "0.10.0"
+version = "0.11.0"
 dependencies = [
  "email-attachment",
  "email-message",
@@ -887,7 +887,7 @@ dependencies = [
 
 [[package]]
 name = "email-kit"
-version = "0.10.0"
+version = "0.11.0"
 dependencies = [
  "email-attachment",
  "email-attachment-opendal",
@@ -902,7 +902,7 @@ dependencies = [
 
 [[package]]
 name = "email-message"
-version = "0.10.0"
+version = "0.11.0"
 dependencies = [
  "addr-spec",
  "arbitrary",
@@ -919,7 +919,7 @@ dependencies = [
 
 [[package]]
 name = "email-message-wire"
-version = "0.10.0"
+version = "0.11.0"
 dependencies = [
  "base64 0.23.1",
  "email-message",
@@ -930,7 +930,7 @@ dependencies = [
 
 [[package]]
 name = "email-transport"
-version = "0.10.0"
+version = "0.11.0"
 dependencies = [
  "email-message",
  "erased-serde",
@@ -948,7 +948,7 @@ dependencies = [
 
 [[package]]
 name = "email-transport-cloudflare"
-version = "0.10.0"
+version = "0.11.0"
 dependencies = [
  "email-message",
  "email-transport",
@@ -962,7 +962,7 @@ dependencies = [
 
 [[package]]
 name = "email-transport-lettre"
-version = "0.10.0"
+version = "0.11.0"
 dependencies = [
  "email-message",
  "email-message-wire",
@@ -974,7 +974,7 @@ dependencies = [
 
 [[package]]
 name = "email-transport-resend"
-version = "0.10.0"
+version = "0.11.0"
 dependencies = [
  "email-message",
  "email-transport",
@@ -991,7 +991,7 @@ dependencies = [
 
 [[package]]
 name = "email-transport-restate"
-version = "0.10.0"
+version = "0.11.0"
 dependencies = [
  "email-message",
  "email-transport",
@@ -3383,7 +3383,7 @@ dependencies = [
 
 [[package]]
 name = "restate-email"
-version = "0.10.0"
+version = "0.11.0"
 dependencies = [
  "bytes",
  "email-kit",
@@ -3404,7 +3404,7 @@ dependencies = [
 
 [[package]]
 name = "restate-email-endpoint"
-version = "0.10.0"
+version = "0.11.0"
 dependencies = [
  "anyhow",
  "clap",
