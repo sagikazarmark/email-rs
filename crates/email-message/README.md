@@ -2,10 +2,17 @@
 
 [![crates.io](https://img.shields.io/crates/v/email-message?style=flat-square)](https://crates.io/crates/email-message)
 [![docs.rs](https://img.shields.io/docsrs/email-message?style=flat-square)](https://docs.rs/email-message)
+[![Rust version](https://img.shields.io/crates/msrv/email-message?style=flat-square)](https://crates.io/crates/email-message)
 
 **Typed, provider-neutral outbound email messages and addresses.**
 
-## Quick Start
+Part of [email-rs](https://github.com/sagikazarmark/email-rs).
+
+## Quick start
+
+```bash
+cargo add email-message
+```
 
 ```rust
 use email_message::{Address, Body, Message};
@@ -22,33 +29,35 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 }
 ```
 
-## Feature Flags
+## Feature flags
 
 No features are enabled by default.
 
-- `mime`: exposes `Body::Mime` and `MimePart`; the MIME value types remain available without this feature.
-- `serde`: enables serialization for public model types and byte-backed attachments.
-- `schemars`: enables JSON Schema support for public model types.
-- `arbitrary`: enables `arbitrary::Arbitrary` for fuzzing and property generation.
-- `rfc5322-string-compat`: accepts RFC 5322 string address forms in serde and JSON Schema in addition to typed address objects.
+| Feature | Default | Description |
+|---|:---:|---|
+| `arbitrary` | | Implement `arbitrary::Arbitrary` for fuzzing and property generation. |
+| `mime` | | Expose `Body::Mime` and `MimePart`. MIME value types are always available. |
+| `rfc5322-string-compat` | | Accept RFC 5322 strings alongside typed address objects in Serde and JSON Schema. |
+| `schemars` | | Derive JSON Schema for public model types. |
+| `serde` | | Serialize public model types and byte-backed attachments. |
 
 See the [crate documentation](https://docs.rs/email-message/latest/email_message/) for API and feature semantics and the [generated feature graph](https://docs.rs/crate/email-message/latest/features) for activation details.
 
-## Scope Contract
+## Scope
 
 - This crate models outbound email content and addresses.
-- RFC822 and MIME wire parsing and rendering are provided by [`email-message-wire`](../email-message-wire).
+- RFC822 and MIME wire parsing and rendering are provided by [`email-message-wire`](https://crates.io/crates/email-message-wire).
 - Provider-specific limits and operational policies belong to transport crates.
 - This crate currently requires `std`; its parsing backends and owned parser components are not `no_std`-ready.
 
-## Stability Contract
+## Stability
 
 - `EmailAddress` values are normalized through `addr-spec` during parsing.
 - Address display-name formatting may be canonicalized by `Display` and is not guaranteed to preserve source bytes.
 - Address and message parse-render round trips preserve semantic values, not raw wire formatting.
 - Public enums marked `#[non_exhaustive]` may gain variants in minor releases.
 
-## Metadata Policy
+## Metadata policy
 
 Put provider-agnostic message semantics and outbound headers in `Message`. Provider-specific controls belong in transport crates as typed `TransportOptions`, and new `Message` fields should have stable meaning across structured and raw delivery.
 

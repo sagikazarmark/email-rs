@@ -6,13 +6,13 @@
 
 This crate is an unpublished workspace utility.
 
-## Feature Flags
+## Feature flags
 
 No features are enabled by default.
 
 - `conformance`: exposes shared provider conformance fixtures and enables their time support.
 
-## Memory Transport
+## Memory transport
 
 Use `MemoryTransport` to assert the structured message, raw bytes, envelope override, timeout, idempotency key, or correlation ID that would have been sent.
 
@@ -40,7 +40,7 @@ async fn example() -> Result<(), Box<dyn std::error::Error>> {
 }
 ```
 
-## File Transport
+## File transport
 
 Use `FileTransport` when a test needs an RFC822 `.eml` artifact. Existing files are never overwritten; if `message-0001.eml` exists, the transport advances to the next monotonically numbered path.
 

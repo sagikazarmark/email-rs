@@ -2,12 +2,19 @@
 
 [![crates.io](https://img.shields.io/crates/v/email-kit?style=flat-square)](https://crates.io/crates/email-kit)
 [![docs.rs](https://img.shields.io/docsrs/email-kit?style=flat-square)](https://docs.rs/email-kit)
+[![Rust version](https://img.shields.io/crates/msrv/email-kit?style=flat-square)](https://crates.io/crates/email-kit)
 
-**A convenient facade for the email-rs crate family.**
+**Build messages, resolve attachments and choose a delivery provider with one dependency.**
 
-`email-kit` re-exports `email-attachment` as `email_kit::attachment`, `email-message` as `email_kit::message`, and `email-transport` as `email_kit::transport`. Optional features expose the OpenDAL resolver as `email_kit::attachment::opendal`, `email-message-wire` as `email_kit::wire`, the Cloudflare Workers adapter as `email_kit::transport::cloudflare`, the Lettre SMTP adapter as `email_kit::transport::lettre`, and the Resend adapter as `email_kit::transport::resend`.
+Part of [email-rs](https://github.com/sagikazarmark/email-rs).
 
-## Quick Start
+`email-kit` re-exports `email-attachment` as `email_kit::attachment`, `email-message` as `email_kit::message`, and `email-transport` as `email_kit::transport`.
+
+## Quick start
+
+```bash
+cargo add email-kit
+```
 
 ```rust
 use email_kit::prelude::*;
@@ -22,20 +29,24 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
 Use `email_kit::prelude::*` for common message types and transport traits. When the `wire` feature is enabled, the prelude also includes wire helpers.
 
-## Feature Flags
+## Feature flags
 
-- `default`: forwards the default features of enabled component crates. For the base facade, `email-transport`'s default enables serde support for both transport and message types; optional wire and provider crates remain disabled.
-- `serde`: enables serde support for message and transport types.
-- `schemars`: enables JSON Schema support for message and transport types.
-- `arbitrary`: enables property-test generation support for message types.
-- `attachment-opendal`: exposes OpenDAL attachment resolution through `email_kit::attachment::opendal`.
-- `tracing`: enables transport tracing instrumentation.
-- `transport-all`: enables every transport that runs on native targets.
-- `transport-all-wasm`: enables every transport that supports `wasm32-unknown-unknown`.
-- `transport-cloudflare`: exposes the Cloudflare Workers `send_email` transport through `email_kit::transport::cloudflare`.
-- `transport-lettre`: exposes SMTP support through `email_kit::transport::lettre`.
-- `transport-resend`: exposes Resend support through `email_kit::transport::resend`.
-- `wire`: exposes RFC822 and MIME parsing and rendering through `email_kit::wire`.
+| Feature | Default | Description |
+|---|:---:|---|
+| `default` | ✅ | Forward enabled components' defaults, including serialization via `email-transport`. No provider is selected. |
+| `arbitrary` | | Generate message values for fuzzing. |
+| `attachment-opendal` | | Resolve paths with `email_kit::attachment::opendal`. |
+| `schemars` | | Derive JSON Schema for message and transport types. |
+| `serde` | | Enable serialization explicitly, including Resend options when selected. |
+| `tracing` | | Instrument sends with `TracingTransport`. |
+| `transport-all` | | Enable Lettre and Resend. |
+| `transport-all-wasm` | | Enable Cloudflare and Resend. |
+| `transport-cloudflare` | | Use Workers bindings via `email_kit::transport::cloudflare`. |
+| `transport-lettre` | | Submit to SMTP via `email_kit::transport::lettre`. |
+| `transport-resend` | | Send via `email_kit::transport::resend`. |
+| `wire` | | Parse and render RFC 822 and MIME with `email_kit::wire`. |
+
+## Platform support
 
 The Lettre adapter, and therefore `transport-all`, does not support `wasm32-unknown-unknown`. Use `transport-all-wasm` (or `transport-resend` / `transport-cloudflare` directly) when targeting Wasm. The Cloudflare adapter only sends from inside a Cloudflare Worker and is excluded from `transport-all` so native binaries do not compile the `worker` dependency tree.
 

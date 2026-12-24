@@ -1,15 +1,58 @@
 # restate-email-endpoint
 
 [![crates.io](https://img.shields.io/crates/v/restate-email-endpoint?style=flat-square)](https://crates.io/crates/restate-email-endpoint)
-[![docs.rs](https://img.shields.io/docsrs/restate-email-endpoint?style=flat-square)](https://docs.rs/restate-email-endpoint)
+[![Rust version](https://img.shields.io/crates/msrv/restate-email-endpoint?style=flat-square)](https://crates.io/crates/restate-email-endpoint)
 
 **Standalone endpoint hosting the email service for [Restate](https://restate.dev/).**
 
-## Install
+Part of [email-rs](https://github.com/sagikazarmark/email-rs).
 
-```sh
+## Quick start
+
+```bash
 cargo install restate-email-endpoint
 ```
+
+For a local test, save this as `restate-email.toml` with an SMTP sink listening on port 1025:
+
+```toml
+[transports.transactional]
+provider = "smtp"
+url = "smtp://127.0.0.1:1025"
+```
+
+```bash
+restate-email --config restate-email.toml --port 9080
+```
+
+Register the endpoint with Restate, then invoke `Email.send` through Restate
+ingress using the `transactional` transport. This configuration accepts unsigned
+requests; configure [request identity](#request-identity) outside local testing.
+
+## Examples
+
+The [Docker Compose walkthrough](https://github.com/sagikazarmark/email-rs/tree/main/examples/restate-endpoint)
+starts Restate, registers the endpoint and sends a message with an attachment to Mailpit.
+
+## Feature flags
+
+The default build enables `minimal` and `transport-all`. For a smaller binary, disable default features and pick `minimal` plus the transports you need.
+
+| Feature | Default | Description |
+|---|:---:|---|
+| `minimal` | ✅ | Component defaults, queue schemas, RFC 5322 string addresses and tracing. |
+| `transport-all` | ✅ | Enable the three features below. |
+| `attachment-opendal` | ✅ | Configure OpenDAL resolvers. Without it, limits still apply to byte-backed attachments. |
+| `transport-lettre` | ✅ | Use `provider = "smtp"` with a Lettre URL. |
+| `transport-resend` | ✅ | Send through Resend and deserialize its provider options. |
+
+The binary target requires at least one transport feature and fails the build with a clear error without one:
+
+```bash
+cargo install restate-email-endpoint --no-default-features --features minimal,transport-lettre
+```
+
+See the [generated feature graph](https://docs.rs/crate/restate-email-endpoint/latest/features) for activation details.
 
 ## Configuration
 
@@ -33,10 +76,6 @@ bucket = "example-docs"
 root = "/outbound"
 ```
 
-```sh
-restate-email --config restate-email.toml --port 9080
-```
-
 The Restate service name is `Email`. Invoke its `send` handler with a `restate_email::SendRequest` whose transport key matches a configured entry. In the example above, an attachment reference such as `docs:reports/quarterly.pdf` is resolved as `reports/quarterly.pdf` within the configured S3 bucket and root before Resend receives the message.
 
 The `[attachments]` section is optional. When present, every configured transport is wrapped with attachment preparation. The resolver key is the reference routing prefix, and all fields other than `type` and `service` are passed to the selected OpenDAL service as operator options. Supported services include `azblob`, `fs`, `gcs`, `http`, and `s3`.
@@ -53,7 +92,7 @@ The URL carries credentials, host, port, EHLO name, and TLS mode (`smtp://`, `sm
 
 Without `[attachments]`, byte-backed messages work unchanged and provider transports reject unresolved references terminally. Missing objects, unsupported references, access failures, and size violations are terminal; transient storage failures are retryable. Resolution occurs during the existing `send_email` Restate action, and resolved bytes are not journaled. Use immutable or versioned references when retries must resolve identical content.
 
-## Request Identity
+## Request identity
 
 Restate signs every request it makes to a service endpoint when the runtime is
 configured with a request identity key. `identity_keys` lists the matching
@@ -62,32 +101,14 @@ rejects unsigned requests. Multiple keys stay valid at once, so rotation is a
 config change: add the new key, switch the runtime to the new private key, then
 drop the old one. The environment override accepts a comma-separated list:
 
-```sh
+```bash
 RESTATE_EMAIL_IDENTITY_KEYS="publickeyv1_old,publickeyv1_new" restate-email --config restate-email.toml
 ```
 
 Without `identity_keys` the endpoint accepts unsigned requests. Identity keys
 authenticate the Restate runtime to this endpoint; callers authenticate to
 Restate ingress separately (see
-[`email-transport-restate`](../email-transport-restate)).
-
-## Feature Flags
-
-The default build is batteries-included: `minimal` plus `transport-all`. For a slimmer binary, disable default features and pick `minimal` plus the transports you need.
-
-- `minimal`: the component defaults, queue-payload schemas, RFC 5322 string-address compatibility, and tracing. Every build wants this.
-- `attachment-opendal`: enables endpoint attachment preparation and the OpenDAL services listed above. It is enabled by `transport-all`. Without it, `[attachments]` limits still apply to byte-backed attachments, but resolvers cannot be configured.
-- `transport-lettre`: enables the SMTP transport and its `provider = "smtp"` endpoint configuration. It is enabled by `transport-all`.
-- `transport-resend`: enables the Resend transport and provider-option deserialization. It is enabled by `transport-all`.
-- `transport-all`: enables attachment preparation and every transport exposed by `email-kit`.
-
-The binary target requires at least one transport feature and fails the build with a clear error without one:
-
-```sh
-cargo install restate-email-endpoint --no-default-features --features minimal,transport-lettre
-```
-
-See the [generated feature graph](https://docs.rs/crate/restate-email-endpoint/latest/features) for activation details.
+[`email-transport-restate`](https://crates.io/crates/email-transport-restate)).
 
 ## License
 

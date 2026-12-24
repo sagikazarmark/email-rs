@@ -1,38 +1,18 @@
 # Restate email endpoint example
 
-A self-contained [Docker Compose](https://docs.docker.com/compose/) stack that runs the
-[`restate-email-endpoint`](../../crates/restate-email-endpoint) binary (built with **every transport and the
-bundled OpenDAL attachment resolver services** via the default `transport-all` cargo feature) against real infrastructure:
+**Send a message through [email-rs](../../) and Restate, then open its attachment in a local Mailpit inbox.**
 
-| Service         | Purpose                                                       | Host address                                       |
-| --------------- | ------------------------------------------------------------- | -------------------------------------------------- |
-| `restate`       | Restate server (ingress + admin/UI)                           | http://localhost:8080 (ingress), http://localhost:9070 (UI) |
-| `restate-email` | The email endpoint, built from this repository's `Dockerfile` | not exposed; Restate calls it at `restate-email:9080` |
-| `mailpit`       | [Mailpit](https://mailpit.axllent.org/) mock SMTP server with a web UI and REST API | http://localhost:8025            |
-| `rustfs`        | [RustFS](https://rustfs.com/) S3-compatible object store backing the attachment resolver | http://localhost:9000 (S3), http://localhost:9001 (console) |
+The [Docker Compose stack](compose.yaml) uses RustFS for S3-compatible storage.
+You need Docker with Compose 5.3 or later for the [init containers](https://docs.docker.com/compose/how-tos/init-containers/).
+No external provider account is required.
 
-The endpoint is configured (see [`config/restate-email.example.toml`](config/restate-email.example.toml)) with:
+[Project](../../) · [Endpoint configuration](../../crates/restate-email-endpoint/README.md#configuration) · [API reference](https://docs.rs/restate-email)
 
-- a `transactional` SMTP transport pointing at Mailpit (`smtp://mailpit:1025`), and
-- a `docs` attachment resolver reading `docs:...` references from the `attachments` bucket in RustFS.
+## Run locally
 
-The stack initializes itself through [Compose lifecycle hooks](https://docs.docker.com/compose/how-tos/lifecycle/):
+From `examples/restate-endpoint`, start the stack:
 
-- `pre_start` init containers on `restate-email` seed `config/restate-email.toml` from the example on
-  the first start, create the `attachments` bucket, and upload a sample `hello.txt` (containing
-  `Hello World`) once RustFS is healthy, and
-- a `post_start` hook on `restate` registers the endpoint deployment using the `restate` CLI bundled
-  in the server image.
-
-## Prerequisites
-
-- Docker with Compose v5.3+ (the stack uses [`pre_start` init containers](https://docs.docker.com/compose/how-tos/init-containers/))
-
-## Usage
-
-### 1. Start the stack
-
-```sh
+```bash
 docker compose up -d --build
 ```
 
@@ -41,13 +21,13 @@ up, the init hooks have seeded `config/restate-email.toml`, created the `attachm
 uploaded `hello.txt`, and registered the deployment; the `Email` service with its `send` handler
 shows up in the Restate UI at <http://localhost:9070>.
 
-### 2. Send an email
+### Send an email
 
 Either open the `Email` service in the Restate UI at <http://localhost:9070> and invoke the `send`
 handler from the playground, or call the ingress directly. The attachment carries a *reference*
 (`docs:hello.txt`) that the endpoint resolves from RustFS before handing the message to Mailpit:
 
-```sh
+```bash
 curl http://localhost:8080/Email/send --json '{
   "transport": "transactional",
   "message": {
@@ -68,26 +48,27 @@ curl http://localhost:8080/Email/send --json '{
 
 The response reports the delivery, e.g. `{"report":{"provider":"smtp","accepted":["recipient@example.com"], ...}}`.
 
-> [!TIP]
-> The same send-and-verify flow (without the RustFS attachment part) runs automatically in CI against
-> Restate and Mailpit as Dagger services: `dagger check email:test-restate-endpoint`. See
-> [`dagger.dang`](../../dagger.dang) and [`tests/restate-endpoint`](../../tests/restate-endpoint).
+### Check delivery in Mailpit
 
-### 3. Check the delivery in Mailpit
+Open <http://localhost:8025> and find **Hello from email-rs**. Open `hello.txt`
+and check that it contains `Hello World`. You can also list messages with the [Mailpit API](https://mailpit.axllent.org/docs/api-v1/):
 
-Open the Mailpit UI at <http://localhost:8025>; the message should be there with `hello.txt`
-attached. Or use the [Mailpit API](https://mailpit.axllent.org/docs/api-v1/):
-
-```sh
+```bash
 curl http://localhost:8025/api/v1/messages
 ```
 
-## Changing the configuration
+To stop the example and remove the Restate and RustFS volumes:
 
-The endpoint reads `config/restate-email.toml` (gitignored) once at startup. Edit it, then restart
+```bash
+docker compose down -v
+```
+
+## Configuration
+
+The endpoint reads `config/restate-email.toml`, seeded from the [example configuration](config/restate-email.example.toml), once at startup. Edit it, then restart
 the service:
 
-```sh
+```bash
 docker compose restart restate-email
 ```
 
@@ -95,25 +76,26 @@ Restate keeps the registered deployment, so nothing else needs to change. To sta
 template, delete the file and recreate the stack; the seeding hook only runs when the container is
 created:
 
-```sh
+```bash
 rm config/restate-email.toml
 docker compose down && docker compose up -d
 ```
 
-## Uploading more attachments
+### Upload more attachments
 
 Reference uploaded objects as `docs:<key>` in messages. Upload through the RustFS console at
-<http://localhost:9001> (credentials `rustfsadmin` \/ `rustfsadmin`), or from the host with curl's
+<http://localhost:9001> (local username and password `rustfsadmin`), or from the host with curl's
 built-in AWS request signing:
 
-```sh
+```bash
 echo "More content" > more.txt
 curl -sSf --aws-sigv4 aws:amz:us-east-1:s3 --user rustfsadmin:rustfsadmin \
   -X PUT --data-binary @more.txt http://localhost:9000/attachments/more.txt
 ```
 
-## Cleanup
+## How it works
 
-```sh
-docker compose down -v
-```
+Restate registers the endpoint at `restate-email:9080` on the Compose network.
+The `docs` resolver maps `docs:hello.txt` to `hello.txt` in the `attachments`
+bucket. The `transactional` transport sends the resulting message to Mailpit at
+`smtp://mailpit:1025`. The endpoint accepts unsigned requests in this local stack.

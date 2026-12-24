@@ -2,10 +2,29 @@
 
 [![crates.io](https://img.shields.io/crates/v/email-transport-cloudflare?style=flat-square)](https://crates.io/crates/email-transport-cloudflare)
 [![docs.rs](https://img.shields.io/docsrs/email-transport-cloudflare?style=flat-square)](https://docs.rs/email-transport-cloudflare)
+[![Rust version](https://img.shields.io/crates/msrv/email-transport-cloudflare?style=flat-square)](https://crates.io/crates/email-transport-cloudflare)
 
 **Send structured `email-message` values through a Cloudflare Workers `send_email` binding.**
 
-## Quick Start
+Part of [email-rs](https://github.com/sagikazarmark/email-rs).
+
+## Quick start
+
+Use this in a Rust Worker with a configured Cloudflare Email Service sender.
+Use the same `worker` release series as the adapter in your `Cargo.toml`.
+The current source uses `0.9`; applications on `email-transport-cloudflare`
+`0.10.0` should use `worker = "0.8.3"` until they upgrade.
+
+```toml
+[dependencies]
+worker = "0.9"
+```
+
+Add the transport and message types:
+
+```bash
+cargo add email-transport-cloudflare email-message email-transport
+```
 
 Declare the binding in `wrangler.toml`:
 
@@ -44,13 +63,22 @@ A `[[send_email]]` binding can be restricted in `wrangler.toml` with `allowed_se
 
 The `destination_address` form lets JavaScript callers omit `to` and have the platform fill it in. That path is not reachable from this transport: a message with no `To`/`Cc`/`Bcc` mailboxes is rejected locally with `ErrorKind::Validation`, so always address the message explicitly.
 
-## Feature Flags
+## Examples
 
-This crate has no Cargo features. Cloudflare's send API carries nothing per-send beyond what `email_message::Message` already models, so there is no provider-specific `TransportOption` type and nothing to serialize.
+The [example Worker](https://github.com/sagikazarmark/email-rs/tree/main/examples/cloudflare-worker)
+sends a text and HTML message with an optional attachment. Remote bindings send real email and consume quota.
 
-See the [crate documentation](https://docs.rs/email-transport-cloudflare/latest/email_transport_cloudflare/) for the full mapping and error classification.
+## Documentation
 
-## What Reaches Cloudflare
+See the [API reference](https://docs.rs/email-transport-cloudflare/latest/email_transport_cloudflare/) for the full mapping and error classification.
+
+## Platform support
+
+The binding only functions on `wasm32-unknown-unknown` inside `workerd`. The crate compiles on native targets so workspace tests run everywhere, but `Transport::send` returns an `UnsupportedFeature` error there instead of panicking inside wasm-bindgen stubs.
+
+Cloudflare's send API carries nothing per-send beyond what `email_message::Message` already models, so there is no provider-specific `TransportOption` type and nothing to serialize.
+
+## What reaches Cloudflare
 
 - `From`, `To`, `Cc`, `Bcc` and `Reply-To` keep their display names; address groups are flattened. Cc-only and bcc-only messages are sent: the platform requires at least one of the three recipient lists, not `To` specifically. Cloudflare accepts a single `Reply-To`.
 - `Body::Text`, `Body::Html` and `Body::TextAndHtml` map to `text`/`html`. At least one must be non-empty.
@@ -60,7 +88,7 @@ See the [crate documentation](https://docs.rs/email-transport-cloudflare/latest/
 
 `SendOptions::idempotency_key` and `SendOptions::timeout` are accepted and ignored: the binding has neither, and `Capabilities` says so.
 
-## Cloudflare Constraints
+## Cloudflare constraints
 
 Limits at the time of writing; none are enforced client-side, the platform's error codes are mapped to `TransportError` instead.
 
@@ -70,17 +98,11 @@ Limits at the time of writing; none are enforced client-side, the platform's err
 - Custom headers are allowlisted (`X-*` plus a fixed set such as `In-Reply-To`, `References`, `List-*`); platform-controlled headers are rejected. 16 KB of custom headers in total.
 - Sends from the `send_email` binding appear as "dropped" in the Email Routing summary even when delivered.
 
-## Local Development
+## Local delivery
 
 `wrangler dev` without [remote bindings](https://developers.cloudflare.com/workers/local-development/#remote-bindings) cannot serialize binary attachment content. Use `remote = true` on the binding when testing attachments locally.
 
 A remote binding is the production Email Service: every send from `wrangler dev` is a real delivery that counts against your quota. Point test runs at addresses you control.
-
-## Platform Support
-
-The binding only functions on `wasm32-unknown-unknown` inside `workerd`. The crate compiles on native targets so workspace tests run everywhere, but `Transport::send` returns an `UnsupportedFeature` error there instead of panicking inside wasm-bindgen stubs.
-
-Because the binding cannot run outside `workerd`, the wasm glue is only type-checked in CI. [`examples/cloudflare-worker`](../../examples/cloudflare-worker) is a deployable Worker that exercises it against the real platform; run it after changing the JS object construction or error decoding.
 
 ## License
 
