@@ -52,7 +52,7 @@ http = "1"
 http-body-util = "0.1"
 prost = "0.14"
 # Match the SDK's protocol version in the service contract tests.
-restate-sdk-shared-core = "8.7.4"
+restate-sdk-shared-core = "9.0.0"
 serde_json = { workspace = true }
 tokio = { workspace = true, features = ["macros", "net", "rt-multi-thread", "sync", "time"] }
 
