@@ -1,9 +1,9 @@
 name = "email-rs-cloudflare-example"
-main = "build/worker/shim.mjs"
+main = "build/index.js"
 compatibility_date = "2026-06-01"
 
 [build]
-command = "cargo install -q worker-build && worker-build --release"
+command = "just worker-build"
 
 # The binding `CloudflareTransport::from_env(&env, "EMAIL")` looks up.
 #

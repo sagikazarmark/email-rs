@@ -8,214 +8,150 @@ on:
 permissions:
   contents: read
 
+defaults:
+  run:
+    shell: devenv shell -- bash -e {0}
+
 jobs:
-  test:
-    name: Test
+  fmt:
+    name: Format
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout repository
+      - &checkout
+        name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
-      - name: Set up Rust
-        uses: ./.github/actions/rust/
+      - &setup-devenv
+        name: Set up devenv
+        uses: sagikazarmark/setup-devenv@c36f9e57ca50ee1a6dad1a05a1a684e321f8096a # v0.3.0
 
-      - name: Run tests (default features)
-        run: cargo test --workspace --locked
+      - name: Check formatting
+        run: just fmt
 
-      - name: Run tests (all features)
-        run: cargo test --workspace --all-features --locked
-
-  msrv:
-    name: MSRV
+  clippy:
+    name: Clippy
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - *checkout
+      - *setup-devenv
 
-      - name: Install Rust 1.92
-        run: rustup toolchain install 1.92.0 --profile minimal
+      - &rust-cache
+        name: Set up Rust cache
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+          cmd-format: devenv shell -- {0}
 
-      - name: Check MSRV
-        run: rustup run 1.92.0 cargo check --workspace --all-targets --locked
+      - name: Run Clippy
+        run: just clippy
 
-  feature-tests:
-    name: Feature tests
+  tests:
+    name: Tests
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - *checkout
+      - *setup-devenv
+      - *rust-cache
 
-      - name: Set up Rust
-        uses: ./.github/actions/rust/
+      - name: Run tests
+        run: just test
 
-      - name: Test (no default features)
-        shell: bash
-        run: |
-          set -euo pipefail
-
-          for package in \
-            email-attachment \
-            email-attachment-opendal \
-            email-kit \
-            email-message \
-            email-message-wire \
-            email-transport \
-            email-transport-cloudflare \
-            email-transport-lettre \
-            email-transport-resend \
-            email-transport-restate \
-            email-transport-test \
-            restate-email
-          do
-            echo "==> cargo test -p $package --no-default-features"
-            cargo test -p "$package" --no-default-features --locked
-          done
-
-      - name: Test (single features)
-        shell: bash
-        run: |
-          set -euo pipefail
-
-          for package_feature in \
-            email-attachment-opendal/services-memory \
-            email-kit/attachment-opendal \
-            email-kit/serde \
-            email-kit/schemars \
-            email-kit/arbitrary \
-            email-kit/tracing \
-            email-kit/transport-all \
-            email-kit/transport-all-wasm \
-            email-kit/transport-cloudflare \
-            email-kit/transport-lettre \
-            email-kit/transport-resend \
-            email-kit/wire \
-            email-message/mime \
-            email-message/serde \
-            email-message/schemars \
-            email-message/arbitrary \
-            email-message/rfc5322-string-compat \
-            email-transport/serde \
-            email-transport/schemars \
-            email-transport/tracing \
-            email-transport-lettre/native-tls \
-            email-transport-lettre/pool \
-            email-transport-lettre/rustls-tls \
-            email-transport-resend/serde \
-            email-transport-restate/schemars \
-            email-transport-test/conformance \
-            restate-email/transport-resend \
-            restate-email/rfc5322-string-compat \
-            restate-email/schemars \
-            restate-email-endpoint/transport-all
-          do
-            package="${package_feature%%/*}"
-            feature="${package_feature#*/}"
-
-            echo "==> cargo test -p $package --no-default-features --features $feature"
-            cargo test -p "$package" --no-default-features --features "$feature" --locked
-          done
-
-      - name: Test additive feature combinations
-        run: cargo test -p email-transport-resend --all-targets --no-default-features --features email-transport/serde --locked
-
-  wasm:
-    name: Wasm
+  doc:
+    name: Doc
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - *checkout
+      - *setup-devenv
+      - *rust-cache
 
-      - name: Set up Rust
-        uses: ./.github/actions/rust/
+      - name: Doc
+        run: just doc
 
-      - name: Install Wasm target
-        run: rustup target add wasm32-unknown-unknown
+      - name: Check links
+        run: just links
 
-      - name: Check Wasm packages
-        run: |
-          cargo check -p email-message-wire --target wasm32-unknown-unknown --locked
-          cargo check -p email-transport-cloudflare --target wasm32-unknown-unknown --locked
-          cargo check -p email-transport-resend --target wasm32-unknown-unknown --locked
-          cargo check -p email-transport-restate --target wasm32-unknown-unknown --locked
-          cargo check -p email-kit --features transport-all-wasm --target wasm32-unknown-unknown --locked
-
-      - name: Check Cloudflare Worker example
-        run: cargo check --target wasm32-unknown-unknown
-        working-directory: examples/cloudflare-worker
-
-  benchmarks:
-    name: Benchmarks
+  audit:
+    name: Audit
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - *checkout
+      - *setup-devenv
 
-      - name: Set up Rust
-        uses: ./.github/actions/rust/
-
-      - name: Run benchmarks
-        run: cargo bench --workspace --all-features --locked
-
-  docs:
-    name: Docs
-    runs-on: ubuntu-latest
-    env:
-      RUSTDOCFLAGS: -D warnings
-
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - name: Set up Rust
-        uses: ./.github/actions/rust/
-
-      - name: Build documentation
-        run: cargo doc --workspace --all-features --no-deps --locked
+      - name: Audit dependencies
+        run: just audit
 
   deny:
     name: Deny
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - *checkout
+      - *setup-devenv
 
-      - name: Set up Rust
-        uses: ./.github/actions/rust/
+      - name: Check dependencies
+        run: just deny
 
-      - name: Install cargo-deny
-        run: cargo install cargo-deny --locked
+  msrv:
+    name: MSRV
+    runs-on: ubuntu-latest
+    steps:
+      - *checkout
+      - *setup-devenv
+      - run: just msrv
 
-      - name: Run cargo deny
-        run: cargo deny check
+  feature-tests:
+    name: Feature tests
+    runs-on: ubuntu-latest
+    steps:
+      - *checkout
+      - *setup-devenv
+      - *rust-cache
+      - run: just features
 
-  # semver-checks:
-  #   name: Semver checks
-  #   runs-on: ubuntu-latest
-  #   # Only meaningful on PRs: the baseline is the PR's base branch.
-  #   if: github.event_name == 'pull_request'
+  wasm:
+    name: Wasm
+    runs-on: ubuntu-latest
+    steps:
+      - *checkout
+      - *setup-devenv
+      - *rust-cache
+      - run: just wasm
 
-  #   steps:
-  #     - name: Checkout repository
-  #       uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-  #       with:
-  #         # Full history so the baseline commit is present locally.
-  #         fetch-depth: 0
+  benchmarks:
+    name: Benchmarks
+    runs-on: ubuntu-latest
+    steps:
+      - *checkout
+      - *setup-devenv
+      - *rust-cache
+      - run: just bench
 
-  #     - name: Set up Rust
-  #       uses: ./.github/actions/rust/
+  worker-build:
+    name: Cloudflare Worker bundle
+    runs-on: ubuntu-latest
+    steps:
+      - *checkout
+      - *setup-devenv
+      - name: Set up Rust cache
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: examples/cloudflare-worker
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+          cmd-format: devenv shell -- {0}
+      - run: just worker-build
 
-  #     - name: Run cargo-semver-checks
-  #       uses: obi1kenobi/cargo-semver-checks-action@6b69fcf40e9b5fb17adeb57e4b6ecd020649a239 # v2
-  #       with:
-  #         # Check the full public surface, not just default features, so
-  #         # feature-gated API breakage is caught too.
-  #         feature-group: all-features
-  #         # Compare against the PR's merge base so changes within the current
-  #         # release cycle are checked before publication.
-  #         baseline-rev: ${{ github.event.pull_request.base.sha }}
+  e2e:
+    name: Restate delivery
+    runs-on: ubuntu-latest
+    steps:
+      - *checkout
+      - *setup-devenv
+      - *rust-cache
+      - run: just e2e
