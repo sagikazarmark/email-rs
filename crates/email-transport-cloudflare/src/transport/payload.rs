@@ -85,7 +85,7 @@ pub(super) fn build_payload(message: &Message) -> Result<EmailPayload, Transport
     }
 
     let reply_to = map_reply_to(message.reply_to())?;
-    let subject = message.subject().map(str::to_owned).unwrap_or_default();
+    let subject = message.subject().map_or_default(str::to_owned);
     let (text, html) = map_body(message.body())?;
 
     if text.is_none() && html.is_none() {

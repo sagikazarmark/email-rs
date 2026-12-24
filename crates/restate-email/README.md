@@ -25,7 +25,7 @@ let `restate-email` select the request identity backend. Enabling both
 
 ```toml
 [dependencies]
-restate-sdk = { version = "0.12", default-features = false, features = ["http_server"] }
+restate-sdk = { version = "0.14", default-features = false, features = ["http_server"] }
 ```
 
 In `src/main.rs`, register the local relay under the key `transactional`:

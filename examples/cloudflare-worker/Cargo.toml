@@ -7,7 +7,7 @@ name = "email-rs-cloudflare-worker-example"
 version = "0.0.0"
 description = "Cloudflare Worker sending one message through email-transport-cloudflare"
 edition = "2024"
-rust-version = "1.92"
+rust-version = "1.98"
 license = "MIT OR Apache-2.0"
 publish = false
 

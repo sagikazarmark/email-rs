@@ -49,14 +49,12 @@ fn sample_request(from: &str, to: &str) -> Result<SendRequest, Box<dyn std::erro
 /// endpoint rejects unsigned requests; listing the old and the new key keeps
 /// both valid during rotation.
 fn identity_keys() -> Vec<String> {
-    std::env::var("RESTATE_IDENTITY_KEY")
-        .map(|keys| {
-            keys.split([',', ' '])
-                .filter(|key| !key.is_empty())
-                .map(str::to_owned)
-                .collect()
-        })
-        .unwrap_or_default()
+    std::env::var("RESTATE_IDENTITY_KEY").map_or_default(|keys| {
+        keys.split([',', ' '])
+            .filter(|key| !key.is_empty())
+            .map(str::to_owned)
+            .collect()
+    })
 }
 
 #[tokio::main]

@@ -1,5 +1,5 @@
 // Mirrors `restate-sdk-shared-core`'s private
-// `service_protocol::messages` module at the pinned 7.0 release. Upstream can
+// `service_protocol::messages` module for protocol v8. Upstream can
 // reshape these messages without a semver signal, so keep only fields used by
 // these contract tests and verify them when updating the dependency.
 

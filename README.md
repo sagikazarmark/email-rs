@@ -41,7 +41,7 @@ You can validate and render messages locally without a provider account.
 
 ## Quick start
 
-With Rust 1.92 or newer, create a binary and enable wire rendering:
+With Rust 1.98 or newer, create a binary and enable wire rendering:
 
 ```bash
 cargo new mail-preview

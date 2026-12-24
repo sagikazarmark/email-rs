@@ -76,7 +76,7 @@ impl AttachmentResolver for OpendalResolver {
         // as the read range: it can be stale by the time the read starts, and a
         // service that reports no length would otherwise silently truncate the
         // attachment to nothing.
-        if self.operator.info().capability().stat {
+        if self.operator.info().capability().stat() {
             let metadata = self.operator.stat(path).await.map_err(map_error)?;
             if metadata.content_length() > self.max_bytes as u64 {
                 return Err(too_large(path, self.max_bytes));

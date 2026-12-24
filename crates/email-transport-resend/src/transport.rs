@@ -243,26 +243,11 @@ fn map_resend_error(error: resend_rs::Error) -> TransportError {
             };
             transport_error(kind, error.to_string())
         }
-        resend_rs::Error::Resend(response) => {
-            // `resend-rs` exposes the status from Resend's JSON body, not
-            // the wire status. Do not surface impossible success-class
-            // statuses as `TransportError::http_status`.
-            let mut provider_error = if response.status_code >= 400 {
-                transport_error(
-                    ErrorKind::from_http_status(response.status_code),
-                    response.message.clone(),
-                )
-                .with_http_status(response.status_code)
-            } else {
-                transport_error(ErrorKind::TransientProvider, response.message.clone())
-            };
-            provider_error = provider_error.with_provider_error_code(response.name.clone());
-            provider_error
-        }
-        resend_rs::Error::Parse { message, .. } => {
-            transport_error(ErrorKind::TransientProvider, message.clone())
-        }
-        resend_rs::Error::Other(message) => transport_error(ErrorKind::Internal, message.clone()),
+        resend_rs::Error::Resend { status, error } => provider_error(Some(*status), &error.message)
+            .with_provider_error_code(error.name.clone()),
+        resend_rs::Error::Parse {
+            status, message, ..
+        } => provider_error(*status, message),
         resend_rs::Error::RateLimit {
             ratelimit_reset, ..
         } => {
@@ -274,9 +259,20 @@ fn map_resend_error(error: resend_rs::Error) -> TransportError {
             }
             error
         }
+        _ => transport_error(ErrorKind::Internal, error.to_string()),
     };
 
     mapped.with_source(error)
+}
+
+fn provider_error(status: Option<u16>, message: &str) -> TransportError {
+    // Trust the HTTP response over a potentially contradictory JSON statusCode.
+    match status {
+        Some(code @ 400..=599) => {
+            transport_error(ErrorKind::from_http_status(code), message).with_http_status(code)
+        }
+        _ => transport_error(ErrorKind::TransientProvider, message),
+    }
 }
 
 fn transport_error(kind: ErrorKind, message: impl Into<String>) -> TransportError {
@@ -505,6 +501,7 @@ mod tests {
     #[test]
     fn map_resend_error_classifies_rate_limit() {
         let error = super::map_resend_error(resend_rs::Error::RateLimit {
+            body: String::new(),
             ratelimit_limit: Some(10),
             ratelimit_remaining: Some(0),
             ratelimit_reset: Some(42),
@@ -522,7 +519,7 @@ mod tests {
     #[test]
     fn map_resend_error_does_not_surface_success_status_from_error_body() {
         let error =
-            super::map_resend_error(resend_rs::Error::Resend(resend_rs::types::ErrorResponse {
+            super::map_resend_error(resend_rs::Error::from(resend_rs::types::ErrorResponse {
                 status_code: 200,
                 name: String::from("internal_error"),
                 message: String::from("provider misbehavior"),

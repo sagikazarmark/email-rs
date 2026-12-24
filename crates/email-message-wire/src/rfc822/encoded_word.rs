@@ -6,7 +6,7 @@ use super::shared::hex_val;
 
 /// RFC 2047 §5(3): an encoded-word MUST NOT appear within a `quoted-string`
 ///, implementations MUST treat such occurrences as literal. The address
-/// parser the kernel delegates to (`mail_parser` 0.11.2) decodes
+/// parser the kernel delegates to (`mail_parser`) decodes
 /// encoded-word tokens unconditionally, including inside quoted-strings,
 /// which silently rewrites a display name shaped like `"=?utf-8?B?Zm9v?="`
 /// into its decoded form. Until the upstream parser grows a quoted-string

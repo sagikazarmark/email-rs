@@ -26,7 +26,7 @@ pub(super) fn build_email_options(
         ));
     }
 
-    let subject = message.subject().map(str::to_owned).unwrap_or_default();
+    let subject = message.subject().map_or_default(str::to_owned);
     let (text_body, html_body) = map_body(message.body())?;
     let reply_to = collect_mailboxes(message.reply_to());
     let headers = collect_headers(message)?;
@@ -240,9 +240,9 @@ mod tests {
         assert_eq!(
             json["attachments"][0],
             json!({
-                "content": content,
+                "content": "aGVsbG//AHdvcmxk",
                 "content_id": "report",
-                "contentType": "application/octet-stream",
+                "content_type": "application/octet-stream",
                 "filename": "report.bin",
             })
         );

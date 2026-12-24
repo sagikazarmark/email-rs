@@ -6,7 +6,7 @@ use email_attachment::{AttachmentResolver, ResolveErrorKind, SchemeRouter};
 use email_attachment_opendal::OpendalResolver;
 use email_message::AttachmentReference;
 use opendal::{
-    Buffer, BytesRange, Capability, EntryMode, Error, ErrorKind, Metadata, OperationContext,
+    Buffer, BytesRange, Capability, Error, ErrorKind, Hints, MetadataBuilder, OperationContext,
     Operator, layers::CapabilityOverrideLayer, raw::*, services::Memory,
 };
 
@@ -28,17 +28,18 @@ impl Service for ErrorService {
     type Lister = ();
     type Deleter = ();
     type Copier = ();
+    type Composer = ();
 
     fn info(&self) -> ServiceInfo {
         ServiceInfo::with_scheme("error")
     }
 
     fn capability(&self) -> Capability {
-        Capability {
-            stat: true,
-            read: true,
-            ..Default::default()
-        }
+        Capability::new().with_stat(true).with_read(true)
+    }
+
+    fn hints(&self) -> Hints {
+        Hints::new()
     }
 
     async fn create_dir(
@@ -76,7 +77,6 @@ impl Service for ErrorService {
         _: &str,
         _: &str,
         _: OpCopy,
-        _: OpCopier,
     ) -> opendal::Result<Self::Copier> {
         Err(unsupported())
     }
@@ -112,17 +112,18 @@ impl Service for UnderreportedLengthService {
     type Lister = ();
     type Deleter = ();
     type Copier = ();
+    type Composer = ();
 
     fn info(&self) -> ServiceInfo {
         ServiceInfo::with_scheme("underreported-length")
     }
 
     fn capability(&self) -> Capability {
-        Capability {
-            stat: true,
-            read: true,
-            ..Default::default()
-        }
+        Capability::new().with_stat(true).with_read(true)
+    }
+
+    fn hints(&self) -> Hints {
+        Hints::new()
     }
 
     async fn create_dir(
@@ -135,9 +136,7 @@ impl Service for UnderreportedLengthService {
     }
 
     async fn stat(&self, _: &OperationContext, _: &str, _: OpStat) -> opendal::Result<RpStat> {
-        Ok(RpStat::new(
-            Metadata::new(EntryMode::FILE).with_content_length(0),
-        ))
+        Ok(RpStat::new(MetadataBuilder::file(0).build()))
     }
 
     fn read(&self, _: &OperationContext, _: &str, _: OpRead) -> opendal::Result<Self::Reader> {
@@ -164,7 +163,6 @@ impl Service for UnderreportedLengthService {
         _: &str,
         _: &str,
         _: OpCopy,
-        _: OpCopier,
     ) -> opendal::Result<Self::Copier> {
         Err(unsupported())
     }
@@ -268,10 +266,7 @@ async fn rejects_an_object_larger_than_the_limit() {
 async fn caps_reads_when_stat_is_unavailable() {
     let operator = Operator::new(Memory::default())
         .expect("memory operator builds")
-        .layer(CapabilityOverrideLayer::new(|mut capability| {
-            capability.stat = false;
-            capability
-        }));
+        .layer(CapabilityOverrideLayer::new(Capability::without_stat));
     operator
         .write("large.bin", b"12345".to_vec())
         .await
