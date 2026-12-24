@@ -3393,7 +3393,7 @@ dependencies = [
  "http-body-util",
  "prost",
  "restate-sdk",
- "restate-sdk-shared-core",
+ "restate-sdk-shared-core 9.0.0",
  "schemars 1.2.3",
  "serde",
  "serde_json",
@@ -3448,7 +3448,7 @@ dependencies = [
  "rand 0.10.5",
  "regress 0.10.5",
  "restate-sdk-macros",
- "restate-sdk-shared-core",
+ "restate-sdk-shared-core 8.7.4",
  "schemars 1.2.3",
  "serde",
  "serde_json",
@@ -3491,6 +3491,23 @@ dependencies = [
  "rustls",
  "serde",
  "sha2",
+ "strum 0.27.2",
+ "thiserror",
+ "tracing",
+]
+
+[[package]]
+name = "restate-sdk-shared-core"
+version = "9.0.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "86fbfbd5a33c13c0f8dd9bb3cf2b846c1bfaae60674de96e4fc183f44368d26b"
+dependencies = [
+ "base64 0.22.1",
+ "bytes",
+ "bytes-utils",
+ "pastey",
+ "prost",
+ "serde",
  "strum 0.27.2",
  "thiserror",
  "tracing",
