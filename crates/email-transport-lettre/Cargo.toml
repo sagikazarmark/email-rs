@@ -22,7 +22,7 @@ email-message-wire = { workspace = true }
 email-transport = { workspace = true }
 
 # Keep the exposed SMTP client and the tested SMTP protocol fixes in sync.
-lettre = { version = "=0.11.26", default-features = false, features = ["smtp-transport", "tokio1"] }
+lettre = { version = "=0.11.27", default-features = false, features = ["smtp-transport", "tokio1"] }
 tokio = { workspace = true, features = ["rt", "sync", "time"] }
 
 [dev-dependencies]
